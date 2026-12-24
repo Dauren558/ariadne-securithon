@@ -1,6 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Activity, Database, ArrowDownToLine, BrainCircuit, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, FileJson2, FlaskConical, GitFork, Info, ListChecks, ListTree, LockKeyhole, Menu, Network, ScanEye, Search, Server, ShieldAlert, ShieldCheck, ShieldQuestion, Signal, Timer, X} from 'lucide-react'
+import {Activity, Database, ArrowDownToLine, ArrowUpRight, BrainCircuit, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, FileJson2, FlaskConical, GitFork, Info, ListChecks, ListTree, LockKeyhole, Menu, Network, ScanEye, Search, Server, ShieldAlert, ShieldCheck, ShieldQuestion, Signal, Timer, X} from 'lucide-react'
 import {api, Modal, icon, verdict, severity, time, code, probes, duration, rows} from './common'
 import Graph from './Graph'
 import {Lab} from './Lab'
