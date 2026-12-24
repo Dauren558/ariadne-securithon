@@ -28,6 +28,7 @@ def sample():
 def open_source(store, source):
     path = store.path.with_name("sources.sqlite3")
     if source in bank.PROFILES:
+        bank.require_profile(source)
         return bank.catalog(store.path.parent,source)
     if source == "service":
         if os.getenv("VERCEL") == "1":
@@ -66,6 +67,7 @@ def attach(app, store, model):
         if not row:
             raise HTTPException(404, "Запись не найдена")
         data = json.loads(row["body"])
+        bank.require_profile(data["source"])
         if digest(data) != row["checksum"] or data["id"] != key:
             raise ValueError("Запись изменена после сохранения.")
         return data
@@ -123,10 +125,12 @@ def attach(app, store, model):
 
     @app.get("/api/bank/{source}/benchmark")
     def measure(source: str, actor: str = "U-0001"):
+        bank.require_profile(source)
         return bank.benchmark(bank.catalog(store.path.parent,source),actor)
 
     @app.get("/api/studio/history")
     def history(source: str):
+        bank.require_profile(source)
         with store.connection() as db:
             return [dict(r) for r in db.execute("""SELECT id,source,at,
                  json_extract(body,'$.question') AS question, json_extract(body,'$.script') AS script,

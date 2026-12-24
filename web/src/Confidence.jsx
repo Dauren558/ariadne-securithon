@@ -45,6 +45,7 @@ export default function Confidence({data,inspect,compact=false}){
     {!copy&&<small>Только на копии. Исходное дело сохранится.</small>}
     {error&&<p role="alert">{error}</p>}
   </div>}
+  <a className="why-handoff" download href={'/api/cases/'+data.alert.id+'/handoff'}>Скачать сводку для коллеги · TXT</a>
   <details className="why-method"><summary>Как выбирали, что проверить?</summary>
    {shifts.map(r=><p key={r.seq}><b>{probes[r.probe]}.</b> {r.title} До проверки лидировала версия «{r.leading_before}». После — «{r.leading_after}».</p>)}
    {!shifts.length&&<p>Каждый новый факт сравнивается с возможными причинами. Чем больше противоречий, тем ниже место версии.</p>}

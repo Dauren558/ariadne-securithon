@@ -79,7 +79,7 @@ function Rows({r,current,select,go,graph,sort,busy}){
    </tr>)}</tbody></table>:<div className="bk-empty">Нет строк по этим условиям</div>}
  </div>
 }
-export default function Bank({initialProfile,onProfile,onAsk,initialEvent,initialScript}){
+export default function Bank({fixed,initialProfile,onProfile,onAsk,initialEvent,initialScript}){
  const [profile,setProfile]=useState(()=>{const source=initialProfile||new URLSearchParams(location.search).get('source');return Object.hasOwn(profiles,source)?source:'bank'})
  const [catalog,setCat]=useState(null),[r,result]=useState(null),[row,pick]=useState(null),[question,ask]=useState('')
  const [error,fail]=useState(''),[busy,wait]=useState(false),[dialog,modal]=useState(''),[history,records]=useState([]),[detail,details]=useState()
@@ -178,7 +178,7 @@ export default function Bank({initialProfile,onProfile,onAsk,initialEvent,initia
     {tips&&!question&&<div className="bk-tips"><small>{graph?'Вопросы по выбранной операции и банку':'Что можно спросить'}</small>{samples.map(s=><button type="button" key={s} onClick={()=>run(s,{user:true})}><ArrowUpRight size={15}/>{s}</button>)}</div>}
    </form>
    <button title="История вопросов" aria-label="История вопросов" onClick={notebook}><History size={17}/></button>
-   <button className="bk-profile" onClick={()=>modal('rights')} title="Профили доступа"><KeyRound size={15}/>{profiles[profile]}<ChevronDown size={13}/></button>
+   <button className="bk-profile" disabled={!!fixed} onClick={()=>modal('rights')} title="Профили доступа"><KeyRound size={15}/>{profiles[profile]}<ChevronDown size={13}/></button>
   </div>
   {busy&&<div className="bk-loading" role="status" aria-label="Читаю данные"/>}
   {error&&<div role="alert" className="st-err">{error}<button onClick={()=>fail('')}><X size={16}/></button></div>}

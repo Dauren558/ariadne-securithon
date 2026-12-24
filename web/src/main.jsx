@@ -200,7 +200,7 @@ function Details({item,data,close}){
   </Modal>
 }
 
-function App({locked,logout}){
+function App({locked,logout,bankScope}){
   const [page,setPage]=useState(initialPage),[work,setWork]=useState(false)
   const [request,askCase]=useState(null)
   const tables=page==='tables'
@@ -325,7 +325,7 @@ function App({locked,logout}){
       <Demo {...{cases,series,run,demo,loading,busy,live,go,hosted}} lab={()=>openLab(1)} open={viewCase} inspect={(item,d)=>{setCaseDetail(d);setDetail(item)}}/>
     </React.Suspense>}
     {page==='studio'&&<Studio request={request} cases={cases} openCase={viewCase}/>}
-    {page==='bank'&&<div className="studio"><BankWorkspace/></div>}
+    {page==='bank'&&<div className="studio"><BankWorkspace fixed={bankScope}/></div>}
     {['case','tables','overview'].includes(page)&&<>
     <div className="ar-subbar">
      <button className="back-summary" onClick={()=>go('home',data?.alert.id)}>← К сводке</button>
@@ -379,7 +379,7 @@ function Entry(){
  if(mobile)return <React.Suspense fallback={<div className="ar-wait">Открываю банк…</div>}>
    <MobileBank onExit={()=>location.assign('/')} onInspect={id=>location.assign('/?source=bank&view=live&event='+encodeURIComponent(id))}/>
  </React.Suspense>
- if(session?.authenticated)return <App locked={session.enabled} logout={()=>api('operator/logout',{}).then(setSession).catch(()=>location.reload())}/>
+ if(session?.authenticated)return <App bankScope={session.profile} locked={session.enabled} logout={()=>api('operator/logout',{}).then(setSession).catch(()=>location.reload())}/>
  const login=async e=>{
    e.preventDefault()
    const form=e.currentTarget

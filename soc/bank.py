@@ -22,6 +22,14 @@ TITLES = {"access_path":"Путь доступа","access_log":"Операции
           "accounts":"Счета","branches":"Отделения","processes":"Запуски программ"}
 INDEX = "ix_log_actor"
 LIVE_TITLES={"mobile_events":"Входы и переводы","mobile_accounts":"Счета онлайн"}
+def require_profile(profile):
+    """Apply the operator's scope at the HTTP boundary, including saved histories."""
+    assigned = os.getenv("ARIADNE_BANK_PROFILE", "")
+    if assigned and profile in PROFILES and profile != assigned:
+        from fastapi import HTTPException
+        raise HTTPException(403, "Этот профиль закрыт. Используйте профиль, назначенный оператору.")
+
+
 def title(table):
     return LIVE_TITLES.get(table) or TITLES.get(table,table)
 

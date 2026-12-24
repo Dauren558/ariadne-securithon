@@ -26,6 +26,9 @@ def test_reasoning_is_auditable():
         assert "До проверки лидировала" in ask("Почему ты изменил версию?",normal)
         assert "не менялась" in ask("Почему ты изменил версию?")
         assert "Основание" in ask("Что проверить дальше?")
+        note=client.get("/api/cases/"+event["id"]+"/handoff")
+        assert note.status_code==200 and report["checksum"] in note.text and report["reason"] in note.text
+        assert report["actions"][0] in note.text and "Подтверждённого завершения" in note.text
         assert "личность" in ask("Точно ли это был взлом?")
         assert "На копии" in ask("Может, ты ошибся?")
         assert "Другая версия" in ask("Какие ещё были гипотезы?")

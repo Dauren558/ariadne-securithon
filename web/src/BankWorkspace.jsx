@@ -126,8 +126,8 @@ function Welcome({brief,send,children}){
  </div>
 }
 
-export default function BankWorkspace(){
- const [profile,change]=useState(()=>Object.hasOwn(roles,query().get('source'))?query().get('source'):'bank')
+export default function BankWorkspace({fixed}){
+ const [profile,change]=useState(()=>fixed||(Object.hasOwn(roles,query().get('source'))?query().get('source'):'bank'))
  const [view,select]=useState(()=>Object.hasOwn(views,query().get('view'))?query().get('view'):'chat')
  const [target,inspect]=useState(()=>{
    if(view!=='operations')return null
@@ -151,7 +151,7 @@ export default function BankWorkspace(){
   fail('');wait(null);progress(null);setThread(null);setItems([]);edit('');toggle(false);busy(false);modal(null)
  }
  function switchProfile(p){
-  if(p===profile)return
+  if(fixed||p===profile)return
   reset();threads([]);summary(null);inspect(null);change(p);apply({provider:'local',key:''})
  }
  function fresh(){reset();select('chat');requestAnimationFrame(()=>input.current?.focus())}
@@ -216,10 +216,10 @@ export default function BankWorkspace(){
   <div className="bw-nav">
    {view==='chat'&&<button aria-label="История диалогов" className="bw-toggle" onClick={()=>toggle(!history)}><Glyph name="menu"/></button>}
    {Object.entries(views).map(([v,n])=><button className={view===v?'selected':''} key={v} aria-pressed={view===v} onClick={()=>{if(v==='operations'&&!target)inspect({});select(v)}}><Glyph name={v==='live'?'history':v}/>{n}</button>)}
-   {(view==='chat'||view==='live')&&<label title="Доступ к данным"><select aria-label="Профиль банка" value={profile} onChange={e=>switchProfile(e.target.value)}>{Object.entries(roles).map(([p,n])=><option key={p} value={p}>{n}</option>)}</select></label>}
+   {(view==='chat'||view==='live')&&<label title="Доступ к данным"><select disabled={!!fixed} title={fixed?"Профиль назначен на сервере":undefined} aria-label="Профиль банка" value={profile} onChange={e=>switchProfile(e.target.value)}>{Object.entries(roles).map(([p,n])=><option key={p} value={p}>{n}</option>)}</select></label>}
   </div>
   <div className="bw-main">
-    {(view==='operations'||target)&&<div hidden={view!=='operations'} className="bw-ops"><Bank key={profile+(target?.key||'')} initialProfile={profile} onProfile={switchProfile} initialEvent={target?.event} initialScript={target?.script} onAsk={(q,e)=>send(q,e,true)}/></div>}
+    {(view==='operations'||target)&&<div hidden={view!=='operations'} className="bw-ops"><Bank fixed={fixed} key={profile+(target?.key||'')} initialProfile={profile} onProfile={switchProfile} initialEvent={target?.event} initialScript={target?.script} onAsk={(q,e)=>send(q,e,true)}/></div>}
     {view==='live'&&<Activity key={profile} profile={profile} ask={q=>send(q,null,true)} showTable={showTable}/>}
     {view==='revision'&&<React.Suspense fallback={<div role="status" className="hm-loading">Открываю реестр…</div>}>
      <RevisionDesk initialDocument={doc} onAsk={q=>send(q,null,true)}/>

@@ -21,6 +21,7 @@ aside.why-box{border-left:1px solid #dfe8f3;padding:24px;min-height:100%}
 .why-facts span{font-size:13px;color:#495d74}
 .why-test button{background:#1357c4;color:white;margin-bottom:6px;min-height:36px}
 .why-test button:hover{background:#0d459b}
+.why-handoff{display:inline-block;color:#1254ae;font-weight:540;text-decoration:underline;text-underline-offset:3px;padding:8px 0;font-size:13px}
 .why-method{margin-top:6px}
 .lab-submit small{display:block;color:#b9cce5;font-size:12px;text-align:center;margin-bottom:8px}
 @media(max-width:870px){.one-grid{grid-template-columns:1fr}.one-head span{width:100%}.one-grid .hm-reading,aside.why-box,.one-head{padding:16px}aside.why-box{border:0;border-top:1px solid #dfe8f3}.one-head button,.why-facts button{min-height:36px}}

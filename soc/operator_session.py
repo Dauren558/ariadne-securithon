@@ -14,6 +14,11 @@ PUBLIC = {"/api/operator/status", "/api/operator/login", "/api/operator/logout"}
 
 def attach(app):
     password=os.environ.get("ARIADNE_OPERATOR_PASSWORD","")
+    from .bank import PROFILES
+    scope=os.getenv("ARIADNE_BANK_PROFILE","")
+    if scope and scope not in PROFILES:
+        raise ValueError("Неизвестный ARIADNE_BANK_PROFILE")
+    role={"profile":scope} if scope else {}
     sessions={}
     recent=deque()
 
@@ -31,7 +36,7 @@ def attach(app):
 
     @app.get("/api/operator/status")
     async def status(request:Request):
-        return dict(enabled=bool(password),authenticated=valid(request))
+        return dict(enabled=bool(password),authenticated=valid(request),**role)
 
     @app.post("/api/operator/login")
     async def login(request:Request,response:Response,body:dict):
@@ -53,7 +58,7 @@ def attach(app):
         token=secrets.token_urlsafe(32)
         sessions[sha256(token.encode()).digest()]=now+LIFETIME
         response.set_cookie(COOKIE,token,httponly=True,samesite="strict",max_age=LIFETIME,path="/api",secure=request.url.scheme=="https")
-        return dict(enabled=True,authenticated=True)
+        return dict(enabled=True,authenticated=True,**role)
 
     @app.post("/api/operator/logout")
     async def logout(request:Request,response:Response):

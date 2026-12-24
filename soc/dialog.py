@@ -117,16 +117,19 @@ def attach(app,store,enabled):
 
     @app.get("/api/dialog/list")
     def threads(profile:Profile):
+        bank.require_profile(profile)
         return metadata(store,profile)
 
     @app.get("/api/dialog/get/{key}")
     def history(key:str,profile:Profile):
+        bank.require_profile(profile)
         record=read(store,profile,key,True)
         record.pop("state",None)
         return record
 
     @app.get("/api/dialog/brief")
     def brief(profile:Profile):
+        bank.require_profile(profile)
         cat=bank.catalog(store.path.parent,profile)
         gap=bank_stats.measure(cat,dict(table="access_path",filters=[dict(field="receipt",op="is null")]))
         suspect=bank_stats.measure(cat,dict(table="access_path",filters=[dict(field="decision",op="=",value="expired")]))
@@ -135,10 +138,12 @@ def attach(app,store,enabled):
 
     @app.post("/api/dialog/ask")
     async def ask(q:Question,x_claude_key:str=Header("")):
+        bank.require_profile(q.profile)
         return await respond(store,q,enabled,x_claude_key,lambda item:None)
 
     @app.post("/api/dialog/stream")
     async def stream(q:Question,x_claude_key:str=Header("")):
+        bank.require_profile(q.profile)
         async def events():
             loop=asyncio.get_running_loop()
             queue=asyncio.Queue()

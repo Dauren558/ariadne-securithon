@@ -199,6 +199,29 @@ def create_app(db_path: Path | None = None, *, use_model=True, hosted=False):
         return Response(lines, media_type="application/x-ndjson", headers={
             "Content-Disposition": f'attachment; filename="case-{case_id}.jsonl"'})
 
+    @app.get("/api/cases/{case_id}/handoff")
+    def handoff(case_id: str):
+        case = store.get(case_id)
+        labels = {"attack":"Атака","false_positive":"Ложная тревога","review":"Проверка специалистом"}
+        level = {"critical":"Критическая","high":"Высокая","medium":"Средняя","low":"Низкая"}
+        alert = case["alert"]
+        rows = [f"ARIADNE · Учебное дело № {case['number']} · {alert['id']}",
+                case["title"], f"Узел {alert['node']} · Время {alert['occurred_at']}",
+                f"Вывод · {labels[case['verdict']]}",
+                f"Критичность · {level[case['severity']]} · Разбор {case['elapsed_ms']} мс",
+                "", "Основание", case["reason"], "", "Проверенные записи"]
+        for obs in case["observations"]:
+            if obs["ref"] in case["evidence"] or obs["state"] == "unknown":
+                rows.append(f"- {obs['label']} · {obs['source']} · {obs['ref']} · {obs['summary']}")
+        rows.extend(["", "Что ещё выяснить", *(case.get("gaps") or
+            ["Проверить подлинность журналов. Учётная запись не устанавливает личность человека."])])
+        rows.extend(["", "Дальнейшие действия", *case["actions"], "",
+                     "Тестовый сеанс завершён аналитиком." if case["response"] else
+                     "Подтверждённого завершения тестового сеанса в деле нет.",
+                     f"Журнал шагов · case-{case_id}.jsonl", f"Контрольная сумма дела · {case['checksum']}"])
+        return Response(("\ufeff"+"\r\n".join(rows)).encode("utf-8"), media_type="text/plain",
+                        headers={"Content-Disposition":f'attachment; filename="ariadne-{case_id}.txt"'})
+
     @app.get("/api/cases/{case_id}/related")
     def related(case_id: str):
         return comparisons(store.get(case_id), store.reports())
@@ -225,10 +248,12 @@ def create_app(db_path: Path | None = None, *, use_model=True, hosted=False):
     mobile.attach(app,store)
     @app.get("/api/bank/{profile}/activity")
     def activity(profile:dialog.Profile):
+        bank.require_profile(profile)
         return mobile.audit(store.path.parent,profile)
 
     @app.get("/api/bank/{profile}/activity/{event}")
     def activity_detail(profile:dialog.Profile,event:str):
+        bank.require_profile(profile)
         return mobile.detail(store.path.parent,profile,event)
     if not hosted and (ROOT / "web" / "dist").is_dir():
         app.mount("/", StaticFiles(directory=ROOT / "web" / "dist", html=True))
