@@ -1,0 +1,32 @@
+.na-page{flex:1;min-height:220px;overflow:auto;background:#0e141d}
+.na-reading{max-width:820px;padding:clamp(18px,3vw,42px);margin:auto}
+.na-question{margin:0 0 20px;font-size:14px;color:#b7c6d6;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.na-title{display:flex;gap:11px;align-items:center;font-size:clamp(20px,2vw,26px);letter-spacing:-.5px;color:#edf4fc}
+.na-title.false_positive svg{color:#6ad9bf}
+.na-title.attack svg{color:#fc957e}
+.na-title.review svg{color:#eeb973}
+.na-answer{font-size:clamp(15px,1.12vw,17px);line-height:1.7;margin-top:13px;text-wrap:pretty;overflow-wrap:anywhere}
+.na-advice{padding-left:14px;border-left:2px solid #eab673;font-size:14px;margin:16px 0;color:#b4c4d7}
+.na-advice b{margin-right:6px}
+.na-follow,.na-sub,.na-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.na-follow>button,.na-links>button{font-size:12px;padding:7px 10px;border:1px solid #304358;color:#bcd5ee}
+.na-sub{justify-content:space-between;border-top:1px solid #293542;padding-top:21px;margin:24px 0 18px}
+.na-sub h2{font-size:16px}
+.na-sub button,.na-page button.na-more{color:#8fbffe}
+.na-step{display:flex;align-items:start;gap:15px;margin-bottom:20px}
+.na-step b{font-size:14px}
+.na-step p{margin:4px 0 8px;color:#adc0d6}
+.na-node{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;color:#c5cddd;background:#1c293a}
+.na-node.ok{color:#71d6be;background:#133330}
+.na-node.risk{color:#f7937d;background:#362422}
+.na-links>button{font-size:11px;padding:4px 7px;color:#a8bfd8}
+.na-more{margin:10px 0 20px 39px}
+.st-inlineAnswer{padding:12px 18px;background:#192636;color:#bdcce0;line-height:1.55;border-bottom:1px solid #2e4059}
+.st-inlineAnswer b{margin-right:6px}
+@media(min-width:941px){.st-inlineAnswer{display:none}}
+
+.na-previous{margin:10px 0;padding:8px 12px;color:#ffc880;background:#302920}
+.na-step>div+div{min-width:0;overflow-wrap:anywhere}
+.na-step b{overflow-wrap:anywhere}
+.na-step p{overflow-wrap:anywhere}
+.studio .st-audit+.st-audit{margin-top:4px}

@@ -1,0 +1,36 @@
+{
+  "name": "Офис «Маяк» · выдача документов 24 декабря",
+  "tables": {
+    "users": [
+      {"actor":"svc.archive","display_name":"Служба архива","department":"Документооборот"},
+      {"actor":"editor.01","display_name":"Редактор 01","department":"Дизайн"},
+      {"actor":"planner.02","display_name":"Координатор 02","department":"Производство"}
+    ],
+    "processes": [
+      {"run_id":"P-81","node":"office-01","pid":6800,"actor":"svc.archive","program":"archive-job","started_at":"2026-12-24T09:30:01+05:00"},
+      {"run_id":"P-82","node":"design-03","pid":4408,"actor":"editor.01","program":"print-export","started_at":"2026-12-24T09:42:17+05:00"},
+      {"run_id":"P-83","node":"desk-02","pid":6800,"actor":"planner.02","program":"project-sync","started_at":"2026-12-24T09:52:05+05:00"}
+    ],
+    "documents": [
+      {"document":"D-21","filename":"план-производства.csv","access":"Для сотрудников","bytes":11402},
+      {"document":"D-22","filename":"макет-брошюры.pdf","access":"Выдача по заявке","bytes":823915},
+      {"document":"D-23","filename":"график-печати.pdf","access":"Для сотрудников","bytes":21299}
+    ],
+    "approvals": [
+      {"ticket":"A-06","kind":"Регламент","actor":"svc.archive","document":"D-21","recipient":"archive","valid_from":"2026-12-24T09:00:00+05:00","valid_until":"2026-12-24T17:00:00+05:00"},
+      {"ticket":"A-07","kind":"Временное исключение","actor":"editor.01","document":"D-22","recipient":"print-partner","valid_from":"2026-12-24T09:40:00+05:00","valid_until":"2026-12-24T10:00:00+05:00"},
+      {"ticket":"A-08","kind":"Регламент","actor":"planner.02","document":"D-23","recipient":"production","valid_from":"2026-12-24T09:00:00+05:00","valid_until":"2026-12-24T17:00:00+05:00"}
+    ],
+    "transfers": [
+      {"tx":"T-41","run_id":"P-81","document":"D-21","recipient":"archive","sent_at":"2026-12-24T09:30:45+05:00"},
+      {"tx":"T-42","run_id":"P-82","document":"D-22","recipient":"print-partner","sent_at":"2026-12-24T09:47:03+05:00"},
+      {"tx":"T-43","run_id":"P-83","document":"D-23","recipient":"production","sent_at":"2026-12-24T09:52:11+05:00"},
+      {"tx":"T-44","run_id":"P-82","document":"D-22","recipient":"print-partner","sent_at":"2026-12-24T10:06:16+05:00"}
+    ],
+    "receipts": [
+      {"receipt":"R-10","tx":"T-41","document":"D-21","service":"archive","bytes":11402,"accepted_at":"2026-12-24T09:30:46+05:00"},
+      {"receipt":"R-11","tx":"T-42","document":"D-22","service":"print-partner","bytes":823915,"accepted_at":"2026-12-24T09:47:05+05:00"},
+      {"receipt":"R-12","tx":"T-44","document":"D-22","service":"print-partner","bytes":823915,"accepted_at":"2026-12-24T10:06:18+05:00"}
+    ]
+  }
+}

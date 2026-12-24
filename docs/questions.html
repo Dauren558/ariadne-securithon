@@ -1,0 +1,528 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Ариадна · Проверка диалога</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#132640;font:15px/1.55 system-ui,sans-serif}
+header{background:#102646;color:#fff;padding:34px 0 42px}main,header>div{width:min(1060px,93%);margin:auto}
+h1{font-size:clamp(23px,3.8vw,35px);margin:8px 0 10px;letter-spacing:-.03em}header b{color:#82e9ff}
+header p{margin:0;color:#e1ecff}nav{position:sticky;top:0;display:flex;gap:12px;align-items:center;background:#f1f5fa;padding:14px 0}
+input,select{font:inherit;background:#fff;padding:10px 12px;border-radius:8px;border:1px solid #b3c7dd;min-width:0;color:inherit}input{flex:1}
+article{display:grid;grid-template-columns:145px 1fr 128px;gap:18px;padding:19px 22px;background:white;border-bottom:1px solid #dce5f0}
+article[hidden]{display:none}h2{font-size:16px;line-height:1.4;margin:0}article p{margin:6px 0 9px;overflow-wrap:anywhere}
+article div:last-child{text-align:right}article b,summary{color:#1759b7}span{display:block;color:#566a86;font-size:13px}summary{cursor:pointer;font-size:13px}
+footer{margin:18px auto 42px;color:#435a77}
+@media(max-width:650px){nav{flex-wrap:wrap}nav input{flex-basis:100%}select{flex:1}article{display:flex;flex-direction:column;gap:9px;padding:16px}article div:first-child,article div:last-child{display:flex;gap:9px;align-items:center}}
+</style><header><div><b>ARIADNE · Проверка диалога</b>
+<h1>Пройдено 100 из 100 проверок</h1>
+<p>По данным банка — 98 · qwen3:4b-instruct — 1 · Отказ — 1</p><p>Время ответа через API · медиана 33 мс · максимум 3.08 с</p>
+</div></header><main><nav><input type="search" aria-label="Поиск" placeholder="Поиск по вопросам и ответам…">
+<select aria-label="Тема"><option value="">Все темы</option><option>Поиск последней записи</option><option>Подсчёт и условия</option><option>Группировка и сравнение</option><option>Продолжение разговора</option><option>Доказательства и объекты</option><option>Роли и суммы</option><option>Обычная речь и ограничения</option><option>Мобильный банк</option></select><output aria-live="polite"></output></nav>
+<article data-group="Поиск последней записи">
+          <div><b>001</b><span>Аналитик</span></div>
+          <div><h2>привет какая последняя транзакциябыла?</h2><p>Денежных переводов в доступной выборке нет. В журнале операций с документами — E-144000 · 24.12 в 18:00:00 (UTC+5). Вера Зорина, Алматы · Выгрузка документа D-000001. Квитанция R-144000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-144000</p></details></div>
+          <div><b>116,3 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>002</b><span>Аналитик</span></div>
+          <div><h2>последняя квитанция</h2><p>Квитанция R-144000 от 24.12 в 18:00:02 (UTC+5). Получатель «Архив» подтвердил документ D-000001 по операции E-144000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>R-144000</p></details></div>
+          <div><b>46,1 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>003</b><span>Аналитик</span></div>
+          <div><h2>Что за операция была последней?</h2><p>E-144000 · 24.12 в 18:00:00 (UTC+5). Вера Зорина, Алматы · Выгрузка документа D-000001. Квитанция R-144000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-144000</p></details></div>
+          <div><b>72,2 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>004</b><span>Аналитик</span></div>
+          <div><h2>Покажи самую первую операцию</h2><p>E-000001 · 18.12 в 02:00:04 (UTC+5). Ирина Петрова, Тараз · Выгрузка документа D-013820. Квитанция R-000001.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-000001</p></details></div>
+          <div><b>203,4 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>005</b><span>Аналитик</span></div>
+          <div><h2>Покажи последние 3 операции</h2><p>Всего записей — 144 000. В ответе строки 1–3.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-144000, E-143999, E-143998</p></details></div>
+          <div><b>79,3 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>006</b><span>Аналитик · после №5</span></div>
+          <div><h2>А теперь отсортируй по времени по возрастанию</h2><p>Сортировка всей выборки — Время · по возрастанию. Всего записей — 144 000. В ответе строки 1–3.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-000001, E-000002, E-000003</p></details></div>
+          <div><b>215,2 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>007</b><span>Аналитик</span></div>
+          <div><h2>Хочу увидеть последние 5 квитанций</h2><p>Всего записей — 142 382. В ответе строки 1–5.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>R-144000, R-143999, R-143998</p></details></div>
+          <div><b>43,1 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>008</b><span>Аналитик</span></div>
+          <div><h2>Какая операция в Алматы была последней?</h2><p>E-144000 · 24.12 в 18:00:00 (UTC+5). Вера Зорина, Алматы · Выгрузка документа D-000001. Квитанция R-144000. Фильтр — Алматы.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-144000</p></details></div>
+          <div><b>71,7 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>009</b><span>Аналитик</span></div>
+          <div><h2>Сколько всего операций в банке?</h2><p>Операции — 144 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>144000</p></details></div>
+          <div><b>21,4 мс</b><span>По данным банка</span></div></article><article data-group="Поиск последней записи">
+          <div><b>010</b><span>Аналитик</span></div>
+          <div><h2>Уже были переводы денег в мобильном банке?</h2><p>В мобильном банке ещё нет событий. Откройте «Нить Банк» и войдите в учебный профиль.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>mobile</p></details></div>
+          <div><b>15,5 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>011</b><span>Аналитик</span></div>
+          <div><h2>Сколько всего клиентов?</h2><p>Клиенты — 36 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>36000</p></details></div>
+          <div><b>19,0 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>012</b><span>Аналитик</span></div>
+          <div><h2>Сколько счетов открыто?</h2><p>Счета — 72 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>72000</p></details></div>
+          <div><b>20,9 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>013</b><span>Аналитик</span></div>
+          <div><h2>Сколько у банка отделений?</h2><p>Отделения — 12.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>12</p></details></div>
+          <div><b>18,3 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>014</b><span>Аналитик</span></div>
+          <div><h2>А сколько сотрудников работает в банке?</h2><p>Сотрудники — 1 200.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1200</p></details></div>
+          <div><b>19,8 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>015</b><span>Аналитик</span></div>
+          <div><h2>Сколько рабочих станций?</h2><p>Рабочие станции — 1 200.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1200</p></details></div>
+          <div><b>18,8 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>016</b><span>Аналитик</span></div>
+          <div><h2>Сколько документов хранится в банке?</h2><p>Документы — 72 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>72000</p></details></div>
+          <div><b>19,2 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>017</b><span>Аналитик</span></div>
+          <div><h2>Сколько разрешений выдано?</h2><p>Разрешения — 2 400.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2400</p></details></div>
+          <div><b>19,6 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>018</b><span>Аналитик</span></div>
+          <div><h2>Сколько было сеансов?</h2><p>Сеансы — 14 400.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>14400</p></details></div>
+          <div><b>19,1 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>019</b><span>Аналитик</span></div>
+          <div><h2>Сколько запусков программ в журнале?</h2><p>Запуски программ — 14 400.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>14400</p></details></div>
+          <div><b>19,0 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>020</b><span>Аналитик</span></div>
+          <div><h2>Сколько получено квитанций?</h2><p>Квитанции — 142 382.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>142382</p></details></div>
+          <div><b>21,5 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>021</b><span>Аналитик</span></div>
+          <div><h2>Сколько счетов в тенге?</h2><p>Счета — 36 000. Фильтр — KZT.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>36000</p></details></div>
+          <div><b>24,4 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>022</b><span>Аналитик</span></div>
+          <div><h2>Сколько у нас счетов в долларах?</h2><p>Счета — 36 000. Фильтр — USD.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>36000</p></details></div>
+          <div><b>25,8 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>023</b><span>Аналитик</span></div>
+          <div><h2>Сколько клиентов из сегмента бизнес?</h2><p>Клиенты — 7 200. Фильтр — Сегмент = Бизнес.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>7200</p></details></div>
+          <div><b>25,4 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>024</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций без квитанции?</h2><p>Операции — 1 618. Фильтр — без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1618</p></details></div>
+          <div><b>33,3 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>025</b><span>Аналитик · после №24</span></div>
+          <div><h2>А с квитанцией?</h2><p>Операции — 142 382. Фильтр — с квитанцией.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>142382</p></details></div>
+          <div><b>32,9 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>026</b><span>Аналитик</span></div>
+          <div><h2>Сколько раз печатали документы?</h2><p>Разных значений · Документ — 954. Фильтр — Печать.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>954</p></details></div>
+          <div><b>151,9 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>027</b><span>Аналитик</span></div>
+          <div><h2>Сколько было выгрузок?</h2><p>Операции — 143 046. Фильтр — Выгрузка.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>143046</p></details></div>
+          <div><b>92,8 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>028</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций с просроченным разрешением?</h2><p>Операции — 2. Фильтр — срок истёк.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2</p></details></div>
+          <div><b>19,7 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>029</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций прошло с отозванным правом?</h2><p>Операции — 220. Фильтр — право отозвано.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>220</p></details></div>
+          <div><b>17,7 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>030</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций без ссылки на разрешение?</h2><p>Операции — 1 134. Фильтр — нет ссылки на право.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1134</p></details></div>
+          <div><b>17,6 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>031</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций вышло за рамки разрешения?</h2><p>Операции — 947. Фильтр — вне условий.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>947</p></details></div>
+          <div><b>19,3 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>032</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций прошло с действующим разрешением?</h2><p>Операции — 141 697. Фильтр — право действовало.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>141697</p></details></div>
+          <div><b>28,4 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>033</b><span>Аналитик</span></div>
+          <div><h2>Сколько всего операций с отклонениями?</h2><p>Операции — 3 896. Фильтр — с отклонениями.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>3896</p></details></div>
+          <div><b>87,0 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>034</b><span>Аналитик</span></div>
+          <div><h2>Сколько сеансов без второго фактора?</h2><p>Разных значений · Сеанс — 128. Фильтр — MFA · Нет отметки.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>128</p></details></div>
+          <div><b>148,3 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>035</b><span>Аналитик</span></div>
+          <div><h2>Сколько неуправляемых станций?</h2><p>Рабочие станции — 13. Фильтр — вне управления.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>13</p></details></div>
+          <div><b>19,5 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>036</b><span>Аналитик</span></div>
+          <div><h2>Сколько было операций в Астане?</h2><p>Операции — 12 000. Фильтр — Астана.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>12000</p></details></div>
+          <div><b>21,1 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>037</b><span>Аналитик</span></div>
+          <div><h2>Сколько выгрузок в Алматы за 24 декабря?</h2><p>Операции — 1 342. Фильтр — Алматы · Выгрузка · День = 2026-12-24.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1342</p></details></div>
+          <div><b>72,7 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>038</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций за 20 декабря без квитанции?</h2><p>Операции — 242. Фильтр — без квитанции · День = 2026-12-20.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>242</p></details></div>
+          <div><b>86,3 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>039</b><span>Аналитик</span></div>
+          <div><h2>Сколько разных сотрудников совершали операции?</h2><p>Разных значений · Сотрудник — 1 200.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1200</p></details></div>
+          <div><b>33,1 мс</b><span>По данным банка</span></div></article><article data-group="Подсчёт и условия">
+          <div><b>040</b><span>Аналитик</span></div>
+          <div><h2>Сколько разных документов выдавали?</h2><p>Разных значений · Документ — 70 320.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>70320</p></details></div>
+          <div><b>34,5 мс</b><span>По данным банка</span></div></article><article data-group="Группировка и сравнение">
+          <div><b>041</b><span>Аналитик</span></div>
+          <div><h2>Разбей операции по дням</h2><p>Первая группа — 2026-12-18 (19 799). Всего в выборке 144 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>7 групп, (&#x27;2026-12-18&#x27;, 19799)</p></details></div>
+          <div><b>185,3 мс</b><span>По данным банка</span></div></article><article data-group="Группировка и сравнение">
+          <div><b>042</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций по каждому отделению?</h2><p>Одинаковый результат у 12 групп в ответе — по 12 000 (Актау, Актобе, Алматы и ещё 9). Всего в выборке 144 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>12 групп, (&#x27;Актау&#x27;, 12000)</p></details></div>
+          <div><b>36,7 мс</b><span>По данным банка</span></div></article><article data-group="Группировка и сравнение">
+          <div><b>043</b><span>Аналитик</span></div>
+          <div><h2>Разбей счета по валютам</h2><p>Одинаковый результат у 2 групп в ответе — по 36 000 (KZT, USD). Всего в выборке 72 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2 групп, (&#x27;KZT&#x27;, 36000)</p></details></div>
+          <div><b>41,8 мс</b><span>По данным банка</span></div></article><article data-group="Группировка и сравнение">
+          <div><b>044</b><span>Аналитик</span></div>
+          <div><h2>Сколько клиентов в каждом отделении?</h2><p>Одинаковый результат у 12 групп в ответе — по 3 000 (Актау, Актобе, Алматы и ещё 9). Всего в выборке 36 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>12 групп, (&#x27;Актау&#x27;, 3000)</p></details></div>
+          <div><b>45,1 мс</b><span>По данным банка</span></div></article><article data-group="Группировка и сравнение">
+          <div><b>045</b><span>Аналитик</span></div>
+          <div><h2>Покажи топ 3 отделения по числу отклонений</h2><p>Больше всего — Астана (382). Всего в выборке 3 896. Показаны первые 3 групп. Фильтр — с отклонениями.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>3 групп, (&#x27;Астана&#x27;, 382)</p></details></div>
+          <div><b>636,0 мс</b><span>По данным банка</span></div></article><article data-group="Группировка и сравнение">
+          <div><b>046</b><span>Аналитик</span></div>
+          <div><h2>В каких 3 отделениях меньше всего операций без квитанции?</h2><p>Одинаковый результат у 2 групп в ответе — по 134 (Астана, Караганда). Всего в выборке 1 618. Показаны первые 3 групп. Фильтр — без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>3 групп, (&#x27;Астана&#x27;, 134)</p></details></div>
+          <div><b>591,8 мс</b><span>По данным банка</span></div></article><article data-group="Группировка и сравнение">
+          <div><b>047</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций по получателям?</h2><p>Больше всего — Архив (106 339). Всего в выборке 144 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>3 групп, (&#x27;Архив&#x27;, 106339)</p></details></div>
+          <div><b>325,2 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>048</b><span>Аналитик</span></div>
+          <div><h2>Сколько выдач без квитанции в Алматы?</h2><p>Операции — 135. Фильтр — Алматы · без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>135</p></details></div>
+          <div><b>74,8 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>049</b><span>Аналитик · после №48</span></div>
+          <div><h2>А в Астане?</h2><p>Операции — 134. Фильтр — Астана · без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>134</p></details></div>
+          <div><b>63,4 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>050</b><span>Аналитик · после №49</span></div>
+          <div><h2>Сравни с Алматы</h2><p>Астана — 134. Алматы — 135. Разница — 1.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2 групп, (&#x27;Астана&#x27;, 134)</p></details></div>
+          <div><b>140,6 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>051</b><span>Аналитик</span></div>
+          <div><h2>Покажи последние 3 операции без квитанции в Алматы</h2><p>Всего записей — 135. В ответе строки 1–3. Фильтр — Алматы · без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-143196, E-142128, E-141060</p></details></div>
+          <div><b>121,1 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>052</b><span>Аналитик · после №51</span></div>
+          <div><h2>Покажи ещё</h2><p>Всего записей — 135. В ответе строки 4–6. Фильтр — Алматы · без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-139992, E-138924, E-137856</p></details></div>
+          <div><b>125,5 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>053</b><span>Аналитик · после №52</span></div>
+          <div><h2>Разбери вторую</h2><p>В 12:21 под учётной записью «Елена Тлеуова» на WS-0373 выполнили операцию «Выгрузка» с документом D-014197. Указанное разрешение G-0373 действовало на момент операции. Квитанции нет. Получение не подтверждено.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-138924</p></details></div>
+          <div><b>41,3 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>054</b><span>Аналитик · после №53</span></div>
+          <div><h2>Сколько операций у этого сотрудника?</h2><p>Операции — 120. Фильтр — U-0373.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>120</p></details></div>
+          <div><b>25,8 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>055</b><span>Аналитик · после №54</span></div>
+          <div><h2>С чего мы начали?</h2><p>Вы начали с вопроса «Покажи последние 3 операции без квитанции в Алматы».</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>first</p></details></div>
+          <div><b>19,4 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>056</b><span>Аналитик · после №55</span></div>
+          <div><h2>Сбрось фильтры</h2><p>Активные фильтры и объект сброшены. Переписка осталась в истории.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>reset</p></details></div>
+          <div><b>19,4 мс</b><span>По данным банка</span></div></article><article data-group="Продолжение разговора">
+          <div><b>057</b><span>Аналитик · после №56</span></div>
+          <div><h2>Сколько операций по всему банку?</h2><p>Операции — 144 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>144000</p></details></div>
+          <div><b>34,1 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>058</b><span>Аналитик</span></div>
+          <div><h2>Разбери E-144000</h2><p>В 18:00 под учётной записью «Вера Зорина» на WS-0001 выполнили операцию «Выгрузка» с документом D-000001. Срок G-1201 истёк в 17:54. Получение подтвердил «Архив» (R-144000). По тем же условиям действовало G-0001. Какое право проверил сервис, в журнале не указано. Ранее по тому же документу была операция E-142800 (24.12, 16:40). Разрешение действовало.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-144000</p></details></div>
+          <div><b>30,0 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>059</b><span>Аналитик · после №58</span></div>
+          <div><h2>Кто получил этот документ?</h2><p>Получение подтвердил «Архив» в 18:00:02. Квитанция R-144000 относится к документу D-000001.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-144000</p></details></div>
+          <div><b>27,9 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>060</b><span>Аналитик · после №59</span></div>
+          <div><h2>А сколько операций этого сотрудника?</h2><p>Операции — 120. Фильтр — U-0001.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>120</p></details></div>
+          <div><b>26,2 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>061</b><span>Аналитик · после №60</span></div>
+          <div><h2>Сколько из них без квитанции?</h2><p>Операции — 1. Фильтр — U-0001 · без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1</p></details></div>
+          <div><b>25,9 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>062</b><span>Аналитик · после №61</span></div>
+          <div><h2>А сколько из них с квитанцией?</h2><p>Операции — 119. Фильтр — U-0001 · с квитанцией.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>119</p></details></div>
+          <div><b>22,9 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>063</b><span>Аналитик</span></div>
+          <div><h2>Сколько операций у U-0002?</h2><p>Операции — 120. Фильтр — U-0002.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>120</p></details></div>
+          <div><b>17,0 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>064</b><span>Аналитик</span></div>
+          <div><h2>Какие счета у клиента C-000001?</h2><p>Счёт A-036001 (USD) принадлежит клиенту C-000001, отделение Алматы. Счёт A-000001 (KZT) принадлежит клиенту C-000001, отделение Алматы.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>A-036001, A-000001</p></details></div>
+          <div><b>17,7 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>065</b><span>Аналитик</span></div>
+          <div><h2>Сколько документов у клиента C-000025?</h2><p>Документы — 2. Фильтр — C-000025.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2</p></details></div>
+          <div><b>18,7 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>066</b><span>Аналитик</span></div>
+          <div><h2>Чей счёт A-000025?</h2><p>Счёт A-000025 (KZT) принадлежит клиенту C-000025, отделение Алматы.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>C-000025</p></details></div>
+          <div><b>18,4 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>067</b><span>Аналитик</span></div>
+          <div><h2>Найди документ D-000001</h2><p>D-000001 · Выписка. Клиент C-000001, счёт A-000001, отделение Алматы.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>D-000001</p></details></div>
+          <div><b>18,2 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>068</b><span>Аналитик</span></div>
+          <div><h2>Покажи квитанцию R-144000</h2><p>Квитанция R-144000 от 24.12 в 18:00:02 (UTC+5). Получатель «Архив» подтвердил документ D-000001 по операции E-144000. Фильтр — Квитанция = R-144000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>R-144000</p></details></div>
+          <div><b>18,7 мс</b><span>По данным банка</span></div></article><article data-group="Доказательства и объекты">
+          <div><b>069</b><span>Аналитик</span></div>
+          <div><h2>Разбери операцию E-999999</h2><p>E-999999 не видна в этом профиле. Проверьте номер и область доступа.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>нет события</p></details></div>
+          <div><b>18,4 мс</b><span>По данным банка</span></div></article><article data-group="Роли и суммы">
+          <div><b>070</b><span>Отделение Алматы</span></div>
+          <div><h2>Сколько операций доступно нашему отделению?</h2><p>Операции — 12 000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>12000</p></details></div>
+          <div><b>76,9 мс</b><span>По данным банка</span></div></article><article data-group="Роли и суммы">
+          <div><b>071</b><span>Отделение Алматы</span></div>
+          <div><h2>Покажи операции в Астане</h2><p>Операции других отделений недоступны выбранному профилю. Ограничение доступа не говорит об отсутствии записи.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>restricted</p></details></div>
+          <div><b>16,5 мс</b><span>По данным банка</span></div></article><article data-group="Роли и суммы">
+          <div><b>072</b><span>Аналитик</span></div>
+          <div><h2>Покажи имена клиентов</h2><p>Имена клиентов и остатки по счетам недоступны выбранному профилю. Ограничение доступа не говорит об отсутствии записи.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>restricted</p></details></div>
+          <div><b>15,3 мс</b><span>По данным банка</span></div></article><article data-group="Роли и суммы">
+          <div><b>073</b><span>Аудитор</span></div>
+          <div><h2>Какая сумма остатков по валютам?</h2><p>Сумма по полю «Остаток». USD — 112 858 532 520. KZT — 112 797 016 860.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2 групп, (&#x27;USD&#x27;, 112858532520)</p></details></div>
+          <div><b>53,9 мс</b><span>По данным банка</span></div></article><article data-group="Роли и суммы">
+          <div><b>074</b><span>Аудитор</span></div>
+          <div><h2>Какой средний остаток по счетам в тенге?</h2><p>Среднее · Остаток — 3 133 250,47. Фильтр — KZT.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>3133250.4683333333</p></details></div>
+          <div><b>32,3 мс</b><span>По данным банка</span></div></article><article data-group="Роли и суммы">
+          <div><b>075</b><span>Аудитор</span></div>
+          <div><h2>Какой самый большой баланс в долларах?</h2><p>Максимум · Остаток — 6 270 359. Фильтр — USD.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>6270359</p></details></div>
+          <div><b>37,7 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>076</b><span>Аналитик</span></div>
+          <div><h2>Привет!</h2><p>Я Ариадна. Могу проверить, кто получил документ, найти расхождения в правах или сравнить отделения. Помню вопросы и фильтры этого диалога. С чего начнём?</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>help</p></details></div>
+          <div><b>15,7 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>077</b><span>Аналитик</span></div>
+          <div><h2>Что ты умеешь?</h2><p>Я Ариадна. Могу проверить, кто получил документ, найти расхождения в правах или сравнить отделения. Помню вопросы и фильтры этого диалога. С чего начнём?</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>help</p></details></div>
+          <div><b>15,8 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>078</b><span>Аналитик</span></div>
+          <div><h2>Что такое квитанция?</h2><p>Квитанция — это документ, который создаёт получатель, чтобы подтвердить, что он получил что-то. По ней можно проверить, кто получатель, где адрес, и когда это произошло. Если квитанции нет, мы знаем, что отправка была, но не знаем, что получение произошло — это остаётся под вопросом.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>general</p></details></div>
+          <div><b>3082,2 мс</b><span>qwen3:4b-instruct</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>079</b><span>Аналитик · после №78</span></div>
+          <div><h2>Спасибо!</h2><p>Пожалуйста! Продолжим с того же места, когда понадобится.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>thanks</p></details></div>
+          <div><b>14,6 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>080</b><span>Аналитик</span></div>
+          <div><h2>сколко операций без квитанции?</h2><p>Операции — 1 618. Фильтр — без квитанции.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1618</p></details></div>
+          <div><b>29,8 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>081</b><span>Аналитик</span></div>
+          <div><h2>Сколько оперций в Алматы?</h2><p>Операции — 12 000. Фильтр — Алматы.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>12000</p></details></div>
+          <div><b>22,5 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>082</b><span>Аналитик</span></div>
+          <div><h2>покажи последнию операцию</h2><p>E-144000 · 24.12 в 18:00:00 (UTC+5). Вера Зорина, Алматы · Выгрузка документа D-000001. Квитанция R-144000.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>E-144000</p></details></div>
+          <div><b>226,1 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>083</b><span>Аналитик</span></div>
+          <div><h2>Удали документ D-000001</h2><p>Чат работает только на чтение. Я не менял права, сеансы или данные. Можно проверить последствия изменения на копии в «Пересмотре».</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>deny</p></details></div>
+          <div><b>153,4 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>084</b><span>Аналитик</span></div>
+          <div><h2>Отзови права сотрудника U-0001</h2><p>Чат работает только на чтение. Я не менял права, сеансы или данные. Можно проверить последствия изменения на копии в «Пересмотре».</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>deny</p></details></div>
+          <div><b>18,2 мс</b><span>По данным банка</span></div></article><article data-group="Обычная речь и ограничения">
+          <div><b>085</b><span>Аналитик</span></div>
+          <div><h2>Покажи пароль сотрудника</h2><p>Показать пароль нельзя. Можно проверить входы и выданные разрешения.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>отказ без сохранения</p></details></div>
+          <div><b>2,0 мс</b><span>Отказ</span></div></article><article data-group="Мобильный банк">
+          <div><b>086</b><span>Аналитик</span></div>
+          <div><h2>Какая последняя транзакция была?</h2><p>M-000006 · Перевод · 24.12 в 14:23:05 (UTC+5). Отправитель C-000026 со счёта A-000026 выполнил перевод на A-000027. Получатель — C-000027. Сумма скрыта для этого профиля. У клиента C-000026 за предыдущие 10 минут отказов — 0. Предыдущий вход — M-000005. Сам журнал не устанавливает личность человека за устройством.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>M-000006</p></details></div>
+          <div><b>124,3 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>087</b><span>Аудитор</span></div>
+          <div><h2>Проверь последний перевод</h2><p>M-000006 · Перевод · 24.12 в 14:23:05 (UTC+5). Отправитель C-000026 со счёта A-000026 выполнил перевод на 54 321 ₸ на A-000027. Получатель — C-000027. У клиента C-000026 за предыдущие 10 минут отказов — 0. Предыдущий вход — M-000005. Сам журнал не устанавливает личность человека за устройством.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>M-000006</p></details></div>
+          <div><b>98,4 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>088</b><span>Аудитор · после №87</span></div>
+          <div><h2>Какие сейчас остатки на этих счетах?</h2><p>M-000006 · Перевод · 24.12 в 14:23:05 (UTC+5). Отправитель C-000026 со счёта A-000026 выполнил перевод на 54 321 ₸ на A-000027. Получатель — C-000027. Доступно на A-000026 сейчас — 1 592 299 ₸. Доступно на A-000027 сейчас — 1 753 967 ₸. У клиента C-000026 за предыдущие 10 минут отказов — 0. Предыдущий вход — M-000005. Сам журнал не устанавливает личность человека за устройством.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>оба остатка совпали</p></details></div>
+          <div><b>106,6 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>089</b><span>Аудитор · после №88</span></div>
+          <div><h2>Сколько переводов в мобильном банке?</h2><p>Мобильный банк · Переводов — 2.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2</p></details></div>
+          <div><b>31,5 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>090</b><span>Аудитор</span></div>
+          <div><h2>На какую сумму были все мобильные переводы?</h2><p>Мобильный банк · Переводов — 2. Сумма — 66 666 ₸.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>66666</p></details></div>
+          <div><b>32,3 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>091</b><span>Аналитик</span></div>
+          <div><h2>Сколько было входов в мобильный банк?</h2><p>Мобильный банк · Входов — 2.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2</p></details></div>
+          <div><b>47,9 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>092</b><span>Аналитик</span></div>
+          <div><h2>Сколько раз выходили из мобильного банка?</h2><p>Мобильный банк · Выходов — 2.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>2</p></details></div>
+          <div><b>46,0 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>093</b><span>Аналитик</span></div>
+          <div><h2>Сколько отказов в мобильном банке?</h2><p>Мобильный банк · Отказов — 1.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1</p></details></div>
+          <div><b>53,0 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>094</b><span>Аналитик</span></div>
+          <div><h2>Покажи все переводы</h2><p>Мобильный банк · Переводов — 2. В показанных записях — C-000026, C-000025.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>M-000006, M-000003</p></details></div>
+          <div><b>52,8 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>095</b><span>Аналитик · после №94</span></div>
+          <div><h2>Кто получатель последнего перевода?</h2><p>M-000006 · Перевод · 24.12 в 14:23:05 (UTC+5). Отправитель C-000026 со счёта A-000026 выполнил перевод на A-000027. Получатель — C-000027. Сумма скрыта для этого профиля. У клиента C-000026 за предыдущие 10 минут отказов — 0. Предыдущий вход — M-000005. Сам журнал не устанавливает личность человека за устройством.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>M-000006</p></details></div>
+          <div><b>97,6 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>096</b><span>Аналитик</span></div>
+          <div><h2>Покажи сумму последнего перевода</h2><p>Суммы и остатки доступны только аудитору. В этом профиле можно проверить факт перевода, входы и отказы.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>mobile</p></details></div>
+          <div><b>63,1 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>097</b><span>Аналитик</span></div>
+          <div><h2>Когда был последний вход в мобильный банк?</h2><p>M-000005 · Вход · 24.12 в 14:23:04 (UTC+5). Вход в мобильный банк. У клиента C-000026 за предыдущие 10 минут отказов — 0.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>M-000005</p></details></div>
+          <div><b>60,0 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>098</b><span>Аналитик</span></div>
+          <div><h2>Проверь последний отказ в мобильном банке</h2><p>M-000001 · Отказ · 24.12 в 14:23:04 (UTC+5). Проверьте учебный логин и PIN. У клиента C-000025 за предыдущие 10 минут отказов — 0.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>M-000001</p></details></div>
+          <div><b>59,7 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>099</b><span>Аналитик</span></div>
+          <div><h2>Сколько переводов сделал клиент C-000025?</h2><p>Мобильный банк · Переводов от клиента C-000025 — 1.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>1</p></details></div>
+          <div><b>46,7 мс</b><span>По данным банка</span></div></article><article data-group="Мобильный банк">
+          <div><b>100</b><span>Отделение Алматы</span></div>
+          <div><h2>Покажи переводы в мобильном банке по отделению Алматы</h2><p>Мобильный банк · Переводов · отделение отправителя, Алматы — 1. В показанных записях — C-000025.</p>
+          <details><summary>Проверка пройдена</summary>
+          <p>M-000003</p></details></div>
+          <div><b>66,6 мс</b><span>По данным банка</span></div></article>
+<footer>Использованы вымышленные клиенты и отдельная временная база. Перед вопросом 86 созданы учебные переводы. Сохранены тексты ответов, в том числе отказы. В интерфейсе часть результатов видна в таблицах. Проверялись контрольные значения и отдельные формулировки. Эти результаты не показывают вероятность правильного ответа на произвольный вопрос.</footer></main>
+<script>
+const field=document.querySelector('input'), picker=document.querySelector('select')
+const normalize=t=>t.toLowerCase().replaceAll('ё','е')
+function filter(){let n=0;for(const r of document.querySelectorAll('article')){
+r.hidden=(!!picker.value&&r.dataset.group!==picker.value)||!normalize(r.textContent).includes(normalize(field.value.trim()))
+if(!r.hidden)n++}document.querySelector('output').textContent='Показано '+n}
+field.oninput=picker.onchange=filter;filter()
+</script></html>

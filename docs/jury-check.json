@@ -1,0 +1,867 @@
+{
+  "scope": "Synthetic loopback workers, local ASGI TestClient, disposable SQLite, psutil, no LLM or UI",
+  "distinct_fixtures": 15,
+  "trials": 30,
+  "expected_matches": 30,
+  "counts": {
+    "false_positive": 6,
+    "review": 18,
+    "attack": 6
+  },
+  "stable_decisions_and_plans": true,
+  "within_60s": 30,
+  "timing": {
+    "engine_ms": {
+      "median": 62.0,
+      "maximum": 79
+    },
+    "submit_ms": {
+      "median": 90.001,
+      "maximum": 115.936
+    },
+    "generation_and_submit_ms": {
+      "median": 237.587,
+      "maximum": 268.899
+    }
+  },
+  "runs": [
+    {
+      "order": "forward",
+      "approval": {
+        "without_confirmation": 422,
+        "confirmed": 200,
+        "repeated": 409
+      },
+      "restored": 15,
+      "cases": [
+        {
+          "case": "T1",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "approved"
+          },
+          "expected": "false_positive",
+          "actual": "false_positive",
+          "severity": "low",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "receipt"
+          ],
+          "unknown": [],
+          "jsonl_steps": 15,
+          "evidence_count": 3,
+          "engine_ms": 47,
+          "submit_ms": 98.513,
+          "generation_and_submit_ms": 241.065
+        },
+        {
+          "case": "T2",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "approved",
+            "build": "local"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "release",
+            "receipt"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 3,
+          "engine_ms": 78,
+          "submit_ms": 108.198,
+          "generation_and_submit_ms": 244.759
+        },
+        {
+          "case": "T3",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "denied",
+            "build": "local"
+          },
+          "expected": "attack",
+          "actual": "attack",
+          "severity": "high",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "release",
+            "receipt"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 4,
+          "engine_ms": 63,
+          "submit_ms": 95.829,
+          "generation_and_submit_ms": 250.788
+        },
+        {
+          "case": "T4",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "denied",
+            "build": "local",
+            "offline": "release"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "release",
+            "receipt"
+          ],
+          "unknown": [
+            "release"
+          ],
+          "jsonl_steps": 17,
+          "evidence_count": 2,
+          "engine_ms": 62,
+          "submit_ms": 92.555,
+          "generation_and_submit_ms": 231.495
+        },
+        {
+          "case": "T5",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "missing"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "medium",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "receipt"
+          ],
+          "unknown": [
+            "permit"
+          ],
+          "jsonl_steps": 15,
+          "evidence_count": 2,
+          "engine_ms": 47,
+          "submit_ms": 93.912,
+          "generation_and_submit_ms": 247.57
+        },
+        {
+          "case": "C1",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "approved"
+          },
+          "expected": "false_positive",
+          "actual": "false_positive",
+          "severity": "low",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "release"
+          ],
+          "unknown": [],
+          "jsonl_steps": 14,
+          "evidence_count": 3,
+          "engine_ms": 47,
+          "submit_ms": 76.029,
+          "generation_and_submit_ms": 236.265
+        },
+        {
+          "case": "C2",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "approved",
+            "mfa": "bypassed"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "mfa",
+            "release"
+          ],
+          "unknown": [],
+          "jsonl_steps": 16,
+          "evidence_count": 3,
+          "engine_ms": 63,
+          "submit_ms": 85.259,
+          "generation_and_submit_ms": 233.214
+        },
+        {
+          "case": "C3",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "denied",
+            "mfa": "bypassed"
+          },
+          "expected": "attack",
+          "actual": "attack",
+          "severity": "high",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "mfa",
+            "release"
+          ],
+          "unknown": [],
+          "jsonl_steps": 16,
+          "evidence_count": 4,
+          "engine_ms": 62,
+          "submit_ms": 92.329,
+          "generation_and_submit_ms": 238.112
+        },
+        {
+          "case": "C4",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "denied",
+            "mfa": "bypassed",
+            "offline": "mfa"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "mfa",
+            "release"
+          ],
+          "unknown": [
+            "mfa"
+          ],
+          "jsonl_steps": 16,
+          "evidence_count": 2,
+          "engine_ms": 63,
+          "submit_ms": 103.48,
+          "generation_and_submit_ms": 266.906
+        },
+        {
+          "case": "C5",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "missing"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "medium",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "release"
+          ],
+          "unknown": [
+            "permit"
+          ],
+          "jsonl_steps": 14,
+          "evidence_count": 2,
+          "engine_ms": 32,
+          "submit_ms": 64.852,
+          "generation_and_submit_ms": 205.72
+        },
+        {
+          "case": "A1",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "approved"
+          },
+          "expected": "false_positive",
+          "actual": "false_positive",
+          "severity": "low",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "mfa"
+          ],
+          "unknown": [],
+          "jsonl_steps": 14,
+          "evidence_count": 3,
+          "engine_ms": 47,
+          "submit_ms": 75.841,
+          "generation_and_submit_ms": 241.613
+        },
+        {
+          "case": "A2",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "approved",
+            "destination": "stage"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "receipt",
+            "mfa"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 3,
+          "engine_ms": 79,
+          "submit_ms": 115.936,
+          "generation_and_submit_ms": 261.329
+        },
+        {
+          "case": "A3",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "denied",
+            "destination": "stage"
+          },
+          "expected": "attack",
+          "actual": "attack",
+          "severity": "critical",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "receipt",
+            "mfa"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 4,
+          "engine_ms": 63,
+          "submit_ms": 98.669,
+          "generation_and_submit_ms": 268.899
+        },
+        {
+          "case": "A4",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "denied",
+            "destination": "stage",
+            "offline": "receipt"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "receipt",
+            "mfa"
+          ],
+          "unknown": [
+            "receipt"
+          ],
+          "jsonl_steps": 17,
+          "evidence_count": 2,
+          "engine_ms": 62,
+          "submit_ms": 95.489,
+          "generation_and_submit_ms": 262.483
+        },
+        {
+          "case": "A5",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "missing"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "medium",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "mfa"
+          ],
+          "unknown": [
+            "permit"
+          ],
+          "jsonl_steps": 14,
+          "evidence_count": 2,
+          "engine_ms": 47,
+          "submit_ms": 66.885,
+          "generation_and_submit_ms": 214.845
+        }
+      ]
+    },
+    {
+      "order": "reverse",
+      "approval": {
+        "without_confirmation": 422,
+        "confirmed": 200,
+        "repeated": 409
+      },
+      "restored": 15,
+      "cases": [
+        {
+          "case": "A5",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "missing"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "medium",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "mfa"
+          ],
+          "unknown": [
+            "permit"
+          ],
+          "jsonl_steps": 14,
+          "evidence_count": 2,
+          "engine_ms": 46,
+          "submit_ms": 66.443,
+          "generation_and_submit_ms": 211.689
+        },
+        {
+          "case": "A4",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "denied",
+            "destination": "stage",
+            "offline": "receipt"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "receipt",
+            "mfa"
+          ],
+          "unknown": [
+            "receipt"
+          ],
+          "jsonl_steps": 17,
+          "evidence_count": 2,
+          "engine_ms": 63,
+          "submit_ms": 95.093,
+          "generation_and_submit_ms": 237.062
+        },
+        {
+          "case": "A3",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "denied",
+            "destination": "stage"
+          },
+          "expected": "attack",
+          "actual": "attack",
+          "severity": "critical",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "receipt",
+            "mfa"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 4,
+          "engine_ms": 78,
+          "submit_ms": 106.712,
+          "generation_and_submit_ms": 247.059
+        },
+        {
+          "case": "A2",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "approved",
+            "destination": "stage"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "receipt",
+            "mfa"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 3,
+          "engine_ms": 78,
+          "submit_ms": 111.305,
+          "generation_and_submit_ms": 257.801
+        },
+        {
+          "case": "A1",
+          "activity": {
+            "rule": "access",
+            "origin": "console",
+            "permit": "approved"
+          },
+          "expected": "false_positive",
+          "actual": "false_positive",
+          "severity": "low",
+          "plan": [
+            "process",
+            "logins",
+            "permit",
+            "files",
+            "network",
+            "mfa"
+          ],
+          "unknown": [],
+          "jsonl_steps": 14,
+          "evidence_count": 3,
+          "engine_ms": 47,
+          "submit_ms": 71.383,
+          "generation_and_submit_ms": 210.774
+        },
+        {
+          "case": "C5",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "missing"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "medium",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "release"
+          ],
+          "unknown": [
+            "permit"
+          ],
+          "jsonl_steps": 14,
+          "evidence_count": 2,
+          "engine_ms": 31,
+          "submit_ms": 63.522,
+          "generation_and_submit_ms": 217.258
+        },
+        {
+          "case": "C4",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "denied",
+            "mfa": "bypassed",
+            "offline": "mfa"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "mfa",
+            "release"
+          ],
+          "unknown": [
+            "mfa"
+          ],
+          "jsonl_steps": 16,
+          "evidence_count": 2,
+          "engine_ms": 47,
+          "submit_ms": 75.944,
+          "generation_and_submit_ms": 211.913
+        },
+        {
+          "case": "C3",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "denied",
+            "mfa": "bypassed"
+          },
+          "expected": "attack",
+          "actual": "attack",
+          "severity": "high",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "mfa",
+            "release"
+          ],
+          "unknown": [],
+          "jsonl_steps": 16,
+          "evidence_count": 4,
+          "engine_ms": 46,
+          "submit_ms": 83.66,
+          "generation_and_submit_ms": 221.701
+        },
+        {
+          "case": "C2",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "approved",
+            "mfa": "bypassed"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "mfa",
+            "release"
+          ],
+          "unknown": [],
+          "jsonl_steps": 16,
+          "evidence_count": 3,
+          "engine_ms": 47,
+          "submit_ms": 77.83,
+          "generation_and_submit_ms": 212.856
+        },
+        {
+          "case": "C1",
+          "activity": {
+            "rule": "change",
+            "origin": "console",
+            "permit": "approved"
+          },
+          "expected": "false_positive",
+          "actual": "false_positive",
+          "severity": "low",
+          "plan": [
+            "process",
+            "files",
+            "permit",
+            "logins",
+            "network",
+            "release"
+          ],
+          "unknown": [],
+          "jsonl_steps": 14,
+          "evidence_count": 3,
+          "engine_ms": 47,
+          "submit_ms": 71.351,
+          "generation_and_submit_ms": 213.178
+        },
+        {
+          "case": "T5",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "missing"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "medium",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "receipt"
+          ],
+          "unknown": [
+            "permit"
+          ],
+          "jsonl_steps": 15,
+          "evidence_count": 2,
+          "engine_ms": 47,
+          "submit_ms": 73.611,
+          "generation_and_submit_ms": 226.863
+        },
+        {
+          "case": "T4",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "denied",
+            "build": "local",
+            "offline": "release"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "release",
+            "receipt"
+          ],
+          "unknown": [
+            "release"
+          ],
+          "jsonl_steps": 17,
+          "evidence_count": 2,
+          "engine_ms": 62,
+          "submit_ms": 87.674,
+          "generation_and_submit_ms": 243.413
+        },
+        {
+          "case": "T3",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "denied",
+            "build": "local"
+          },
+          "expected": "attack",
+          "actual": "attack",
+          "severity": "high",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "release",
+            "receipt"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 4,
+          "engine_ms": 78,
+          "submit_ms": 100.206,
+          "generation_and_submit_ms": 243.655
+        },
+        {
+          "case": "T2",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "approved",
+            "build": "local"
+          },
+          "expected": "review",
+          "actual": "review",
+          "severity": "high",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "release",
+            "receipt"
+          ],
+          "unknown": [],
+          "jsonl_steps": 17,
+          "evidence_count": 3,
+          "engine_ms": 79,
+          "submit_ms": 101.386,
+          "generation_and_submit_ms": 256.88
+        },
+        {
+          "case": "T1",
+          "activity": {
+            "rule": "transfer",
+            "origin": "console",
+            "permit": "approved"
+          },
+          "expected": "false_positive",
+          "actual": "false_positive",
+          "severity": "low",
+          "plan": [
+            "process",
+            "network",
+            "permit",
+            "logins",
+            "files",
+            "receipt"
+          ],
+          "unknown": [],
+          "jsonl_steps": 15,
+          "evidence_count": 3,
+          "engine_ms": 63,
+          "submit_ms": 86.091,
+          "generation_and_submit_ms": 224.233
+        }
+      ]
+    }
+  ]
+}

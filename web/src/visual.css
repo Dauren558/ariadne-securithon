@@ -1,0 +1,187 @@
+/* Graph and space-time viewer. Container queries keep both usable next to the decision pane. */
+.evg-frame {
+  --evg-aqua:#64e6c9;
+  --evg-muted:#9fafbd;
+  --evg-rule:#20313d;
+  --evg-bg:#0a1119;
+  container:evg / inline-size;
+  display:flex;flex:1;flex-direction:column;min-width:0;
+  background:var(--evg-bg);color:#e8f1f7;
+}
+dialog.evg-dialog {
+  margin:auto;padding:0;border:1px solid #293c49;border-radius:15px;
+  width:calc(100vw - 36px);max-width:none;height:calc(100dvh - 36px);max-height:none;
+  background:#0a1119;overflow:auto;
+}
+.evg-dialog .evg-frame {min-height:100%;height:100%}
+.evg-dialog::backdrop {background:#020509e0;backdrop-filter:blur(7px)}
+.evg-tools,.evg-dock,.evg-transport {
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;padding:8px 14px;gap:8px;
+}
+.evg-tools {background:linear-gradient(#0f1923,#0a1119)}
+.evg-caption,.evg-caption>span,.evg-actions,.evg-links,.evg-times {display:flex;align-items:center}
+.evg-caption {color:var(--evg-muted);font-size:11.5px;gap:17px;white-space:nowrap}
+.evg-caption>span {gap:7px}
+.evg-dot {height:6px;width:6px;display:inline-block;border-radius:50%}
+.evg-gap {width:16px;border-top:1px dashed #f6be64}
+.evg-actions {gap:3px}
+.evg-divider {height:17px;background:#2b3b49;width:1px;margin:0 5px}
+.evg-frame button.evg-tool,.evg-percent {
+  display:grid;place-items:center;border-radius:7px;height:28px;min-width:28px;color:#aec3d3;
+  background:transparent;border:1px solid transparent;
+}
+.evg-frame button.evg-tool:not(:disabled):hover,.evg-percent:hover {
+  color:var(--evg-aqua);border-color:#304651;background:#15232d;
+}
+.evg-percent {font:11px Jet,monospace;min-width:38px}
+.evg-viewport {
+  position:relative;isolation:isolate;flex:1;min-height:var(--evg-min,305px);
+  overflow:hidden;cursor:grab;user-select:none;touch-action:none;
+  background:radial-gradient(ellipse at center,#12303966,transparent 68%);
+}
+.evg-viewport[data-dragging=true] {cursor:grabbing}
+.evg-diagram:before {
+  content:'';pointer-events:none;position:absolute;inset:0;
+  background:radial-gradient(circle,#6e94af40 .85px,transparent 1px) center / 19px 19px;
+  mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);
+}
+.evg-layer,.evg-wires,.evg-space>canvas,.evg-world {position:absolute;inset:0;display:block;width:100%;height:100%}
+.evg-wire,.evg-vertex {transition:opacity .18s ease}
+.evg-wire text {font:500 11px Inter,sans-serif}
+.evg-wire[data-faded=true] {opacity:.25}
+.evg-vertex[data-faded=true] {opacity:.56}
+.evg-frame button.evg-vertex {
+  --evg-size:46px;
+  position:absolute;display:flex;flex-direction:column;align-items:center;
+  width:29%;max-width:230px;padding:0 2px;gap:3px;
+  transform:translate(-50%,calc(var(--evg-size) * -.5));color:#edf5fa;
+  font-size:clamp(12px,2.2cqw,14px);line-height:1.3;outline-offset:4px;border-radius:7px;
+  background:none;border:0;
+}
+.evg-frame button.evg-hub {--evg-size:72px}
+.evg-glyph {
+  position:relative;display:grid;place-items:center;margin-bottom:4px;border-radius:15px;
+  width:var(--evg-size);height:var(--evg-size);color:var(--evg-ink);
+  background:linear-gradient(150deg,color-mix(in srgb,currentColor 19%,#09121c),#0d1a24 80%);
+  border:1px solid color-mix(in srgb,currentColor 50%,#14212b);
+  box-shadow:inset 0 1px 1px #fff1,0 2px 14px #0005,0 0 23px color-mix(in srgb,currentColor 10%,transparent);
+  transition:box-shadow .2s,transform .2s;
+}
+.evg-hub .evg-glyph {margin-bottom:13px;border-radius:50%}
+.evg-hub .evg-glyph:before,.evg-hub .evg-glyph:after {
+  content:'';position:absolute;inset:-6px;border:1px solid currentColor;opacity:.33;border-radius:50%;
+}
+.evg-hub .evg-glyph:after {
+  inset:-11px;border:0;background:repeating-conic-gradient(currentColor 0deg 1.5deg,transparent 1.5deg 8deg);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black calc(100% - 3px));opacity:.6;
+}
+.evg-vertex[aria-pressed=true] .evg-glyph,.evg-vertex:hover .evg-glyph {
+  border-color:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 10%,transparent),
+    0 0 33px color-mix(in srgb,currentColor 21%,transparent),inset 0 0 18px color-mix(in srgb,currentColor 15%,transparent);
+}
+.evg-vertex:hover .evg-glyph {transform:translateY(-2px)}
+.evg-mark {
+  position:absolute;right:-6px;bottom:-4px;display:grid;place-items:center;
+  width:19px;height:19px;background:var(--evg-ink);border-radius:50%;color:#101722;
+  border:2px solid #0a1119;
+}
+.evg-name,.evg-desc,.evg-summary>strong,.evg-summary>span {
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.evg-name {font-weight:610;letter-spacing:-.2px}
+.evg-desc {color:var(--evg-muted);font-size:clamp(10.5px,1.8cqw,12px)}
+.evg-vertex:has(.evg-mark) .evg-desc {color:color-mix(in srgb,var(--evg-ink) 65%,#abb9c8)}
+.evg-dock {background:#101a24;border-top:1px solid var(--evg-rule);padding:10px 16px;gap:12px}
+.evg-summary {min-width:0;flex:1}
+.evg-summary>strong {font-size:13px;font-weight:560;color:var(--evg-ink);margin-bottom:4px}
+.evg-summary>span {font-size:12px;line-height:1.35;color:#beccd7}
+.evg-links {gap:5px;flex-wrap:wrap;max-width:55%;justify-content:end}
+.evg-frame button.evg-source {
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 9px;
+  background:#14232e;border:1px solid #304450;border-radius:8px;
+  color:#d3e1e9;font-size:11.5px;font-weight:500;
+}
+.evg-frame button.evg-source:hover {border-color:#497d7b;background:#162f36;color:var(--evg-aqua)}
+.evg-source svg {color:var(--evg-aqua)}
+.evg-links:has(button:nth-child(2)) {max-width:none}
+.evg-dock:has(.evg-links button:nth-child(2)) {flex-wrap:wrap}
+.evg-dock:has(.evg-links button:nth-child(2)) .evg-summary {min-width:240px}
+.evg-space {background:radial-gradient(ellipse at 50% 58%,#17405060,transparent 70%)}
+.evg-journal {width:100%;height:100%;min-height:400px;display:flex;flex-direction:column;overflow:auto}
+.evg-journal>.evg-frame .evg-space {min-height:240px}
+.evg-empty {display:grid;place-items:center;min-height:260px;padding:24px;color:#a3b7c6}
+.evg-pages {display:flex;align-items:center;justify-content:end;gap:12px;padding:5px 14px;
+  font-size:12px;background:#0e1822;color:#abc0d0}
+.evg-pages button {display:grid;place-items:center;width:26px;height:26px}
+.evg-world,.evg-space>canvas {pointer-events:none}
+.evg-space>canvas {z-index:0}
+.evg-world {z-index:1}
+.evg-space .evg-pin {
+  position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;gap:5px;
+  border:0;background:transparent;transform:translate(-50%,-50%);padding:0;
+  width:26px;height:26px;outline-offset:2px;color:var(--evg-ink);border-radius:50%;
+}
+.evg-space button.evg-pin:hover {background:transparent;color:var(--evg-ink)}
+.evg-pin>span {position:absolute;white-space:nowrap;pointer-events:auto}
+.evg-pin>span.evg-event {
+  padding:4px 7px;font:500 11px Inter,sans-serif;
+  text-align:center;text-overflow:ellipsis;overflow:hidden;min-height:23px;
+  background:#0a131ee8;color:#d8e5ef;border:1px solid #2f4352;border-radius:6px;
+}
+.evg-pin:hover>span.evg-event,.evg-pin[aria-pressed=true]>span.evg-event {
+  border-color:color-mix(in srgb,currentColor 60%,#18212a);color:var(--evg-ink);
+}
+.evg-pin:after {
+  content:'';width:17px;height:17px;border:1px solid currentColor;
+  border-radius:50%;opacity:.64;transition:transform .2s;
+}
+.evg-pin:hover:after,.evg-pin[aria-pressed=true]:after {
+  transform:scale(1.33);opacity:1;box-shadow:0 0 10px color-mix(in srgb,currentColor 38%,transparent);
+}
+.evg-axis {font:11px Jet,monospace;fill:#9baec3}
+.evg-transport {padding-block:8px;border-top:1px solid #1b2c38;gap:5px}
+.evg-transport button.evg-play {background:var(--evg-aqua);color:#092021;border-radius:50%;height:32px;min-width:32px}
+.evg-transport button.evg-play:not(:disabled):hover {background:#b6f7ed;color:#0d2931}
+.evg-slider {flex:1;min-width:0;display:grid;align-items:center;position:relative;margin:0 10px}
+.evg-slider input {
+  position:relative;margin:0;padding:0;width:100%;height:24px;min-width:0;
+  appearance:none;accent-color:var(--evg-aqua);cursor:pointer;background:none;border:0;
+}
+.evg-slider input::-webkit-slider-thumb {appearance:none;border:2px solid #09131c;background:#ecfaf8;
+  width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1px var(--evg-aqua)}
+.evg-slider input::-moz-range-thumb {border:2px solid #09131c;background:#ecfaf8;
+  width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px var(--evg-aqua)}
+.evg-rail {position:absolute;inset:calc(50% - 1px) 7.5px auto;height:2px;background:#304050}
+.evg-rail i {display:block;height:100%;background:#579d97}
+.evg-rail span {position:absolute;top:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%)}
+.evg-times {color:var(--evg-muted);gap:9px;font:11px Jet,monospace}
+.evg-times strong {color:#d4e2e9;font-weight:500}
+.evg-space + .evg-transport + .evg-dock .evg-summary>span {font-size:11px;font-variant-numeric:tabular-nums}
+@container evg (min-width:900px) {
+  .evg-frame button.evg-vertex {--evg-size:54px}
+  .evg-frame button.evg-hub {--evg-size:82px}
+  .evg-viewport {min-height:max(var(--evg-min,330px),360px)}
+  .evg-wire text {font-size:12px}
+  .evg-tools,.evg-transport,.evg-dock {padding-inline:22px}
+}
+@container evg (max-width:560px) {
+  .evg-tools,.evg-transport,.evg-dock {padding-inline:10px}
+  .evg-caption {font-size:11px;gap:10px}
+  .evg-actions {gap:0}
+  .evg-links {gap:4px}
+  .evg-frame button.evg-source {font-size:11px;padding:6px}
+}
+@container evg (max-width:440px) {
+  .evg-percent,.evg-caption>span:nth-child(2),.evg-times strong {display:none}
+  .evg-transport {gap:1px}
+  .evg-frame button.evg-vertex {--evg-size:39px}
+  .evg-frame button.evg-hub {--evg-size:55px}
+  .evg-frame button.evg-hub .evg-glyph>svg {width:26px}
+  .evg-dock {flex-wrap:wrap;gap:9px}
+  .evg-summary {min-width:100%}
+  .evg-links {max-width:100%;justify-content:start}
+}
+@media (prefers-reduced-motion:reduce) {
+  .evg-frame * {transition:none!important}
+}

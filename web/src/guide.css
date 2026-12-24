@@ -1,0 +1,55 @@
+dialog:has(.ag-guide),dialog:has(.ag-pair){background:#fff;color:#122641;border:0;width:min(880px,95vw);color-scheme:light}
+dialog:has(.ag-guide) .modal-head,dialog:has(.ag-pair) .modal-head{padding-bottom:14px;border-bottom:1px solid var(--edge)}
+dialog:is(:has(.ag-guide),:has(.ag-pair)) .square{color:#3a506d;background:#f1f6fb}
+.ag-guide,.ag-pair{font-size:14px;line-height:1.5}
+.ag-guide h3,.ag-pair h3{font-size:19px;letter-spacing:-.025em;line-height:1.35}
+.ag-guide p,.ag-pair p{color:#435875;margin:6px 0 15px;font-size:14px;line-height:1.53}
+.ag-guide nav{display:flex;gap:22px;margin-bottom:22px;border-bottom:1px solid var(--edge);overflow:auto}
+.ag-guide nav button{font-size:14px;padding:9px 1px 10px;white-space:nowrap;font-weight:500;border-bottom:3px solid transparent;color:#4c617d}
+.ag-guide nav button[aria-pressed=true]{border-color:#2563eb;color:#1455be}
+.ag-panes{display:grid;gap:28px;grid-template-columns:1.9fr 1fr;align-items:start}
+.ag-guide ol{margin:16px 0 0;padding:0;list-style:none;counter-reset:step}
+.ag-guide li{position:relative;padding:0 0 1px 37px;counter-increment:step}
+.ag-guide li:before{content:counter(step);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:#e4f0ff;display:grid;place-items:center;color:#134aa5;font-weight:570}
+.ag-guide li p{font-size:13.5px;margin:3px 0 13px}
+.ag-start{background:#eff5fd;border-radius:12px;padding:20px}
+.ag-start small{display:block;border-top:1px solid #cfddec;color:#52647a;margin-top:20px;padding-top:14px}
+.ag-start .hm-button{width:100%;margin-bottom:20px}
+.ag-guide a,.ag-jump,.ag-pages button{color:#1855b2;font-weight:540}
+.ag-guide a:hover,.ag-jump:hover,.ag-pages button:hover{text-decoration:underline}
+.ag-pages summary{display:grid;grid-template-columns:minmax(168px,30%) 1fr 16px;align-items:center;gap:9px;padding:12px 6px;cursor:pointer}
+.ag-pages summary span{color:#49617e}
+.ag-pages summary:hover,.ag-pages [open] summary{background:#edf5ff;color:#164da1}
+.ag-pages details{border-bottom:1px solid var(--edge)}
+.ag-pages details>div{padding:8px 12px 17px}.ag-pages [open] svg{transform:rotate(180deg)}
+.ag-value h4{font-size:15px}
+@media(max-width:700px){.ag-panes{display:flex;flex-direction:column;gap:5px}.ag-guide nav{gap:14px}.ag-guide nav button{font-size:12px;white-space:normal}.ag-pages summary{grid-template-columns:1fr 17px;gap:4px}.ag-pages summary span{grid-column:1;font-size:12px}.ag-pages summary svg{grid-column:2;grid-row:1/3}}
+
+.ar-tail .ar-help{font-size:12.5px;white-space:nowrap;gap:6px}
+.hm-origin summary{cursor:pointer;color:#295694;font-weight:500}
+.hm-origin p{color:#314761;margin-block:10px}
+.hm-origin>div{border-left:2px solid #b9d5f6;padding:5px 10px;margin:5px 0}
+.hm-export .hm-compare{margin-right:auto;margin-left:12px;color:#144ba5;background:#e4f0ff;border-radius:7px;padding:8px 12px}
+.hm-export .hm-compare:hover{background:#cee4ff}
+.ag-pair nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+.ag-pair nav button{border-radius:7px;color:#3a526e;padding:7px 11px;background:#f1f6fb;font-weight:500}
+.ag-pair nav button[aria-pressed=true]{background:#205fe2;color:white}
+.ag-matrix{font-size:13px}
+.ag-matrix>div{display:grid;grid-template-columns:1fr 2fr 2fr;gap:15px;border-top:1px solid var(--edge);padding:11px 0}
+.ag-matrix>div>span{color:#42597a}
+.ag-matrix>div>div{overflow-wrap:anywhere}
+.ag-matrix [data-state=risk]{color:#a42331}
+.ag-matrix [data-state=ok]{color:#096348}
+.ag-matrix button{justify-self:start;color:#144fa8;font-weight:550}
+.ag-matrix b{margin-right:5px}
+@media(max-width:1160px){.ar-help span{display:none}}
+@media(max-width:700px){
+ .ag-matrix>div{grid-template-columns:1fr 1fr;gap:7px 10px}
+ .ag-matrix>div>span{grid-column:1/-1;font-weight:550}
+ .ag-pair nav button{font-size:12px;padding:6px 9px}
+ .hm-export{flex-wrap:wrap;padding-inline:12px}.hm-export .hm-compare{margin:0}
+}
+
+.ag-guide strong,.ag-guide h4{color:#172d4b;font-weight:580;font-size:14px}
+.ag-pages summary:focus-visible{outline:2px solid #1454bc}
+dialog:has(.ag-guide) :focus-visible,dialog:has(.ag-pair) :focus-visible{outline-color:#2463c6}

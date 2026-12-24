@@ -1,0 +1,170 @@
+/* All sizes follow the message width, including a narrow side-by-side chat. */
+.chat-fact {
+  --cf-fg: #e3e8ea;
+  --cf-label: #a0adb5;
+  --cf-mint: #87d6bf;
+  --cf-amber: #efb772;
+  --cf-line: #2b343b;
+  container: chat-fact / inline-size;
+  width: 100%;
+  min-width: 0;
+  max-width: 780px;
+  margin: 14px 0 3px;
+  color: var(--cf-fg);
+  font: 450 13px/1.4 Inter, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: normal;
+}
+.chat-fact [data-tone="attention"] { color: var(--cf-amber) }
+.chat-fact [data-tone="positive"] { color: var(--cf-mint) }
+.chat-fact button:is(.cf-ask, .cf-open) {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted #78868e;
+  text-underline-offset: 4px;
+}
+.chat-fact button.cf-open {
+  display: block;
+  margin-top: 6px;
+  min-height: 28px;
+  color: var(--cf-amber);
+  font-size: 12px;
+  font-weight: 560;
+  text-decoration: none;
+}
+.chat-fact button:is(.cf-ask, .cf-open):is(:hover, :focus-visible) {
+  color: var(--cf-amber);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.chat-fact button:focus-visible {
+  outline: 2px solid var(--cf-amber);
+  outline-offset: 2px;
+}
+.chat-fact .cf-plot {
+  display: grid;
+  grid-template-columns: fit-content(33%) minmax(48px, 1fr) fit-content(26%);
+  column-gap: clamp(12px, 2.5cqi, 22px);
+}
+.chat-fact .cf-plot.cf-shares {
+  grid-template-columns: fit-content(31%) minmax(48px, 1fr) fit-content(22%) max-content;
+}
+.chat-fact .cf-line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 32px;
+  text-align: right;
+}
+.chat-fact .cf-line > :first-child { text-align: left }
+.chat-fact .cf-caption {
+  min-width: 0;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.chat-fact .cf-caption > :nth-child(2) {
+  display: block;
+  margin-top: 2px;
+  color: var(--cf-label);
+  font-size: 12px;
+}
+.chat-fact .cf-track {
+  position: relative;
+  display: block;
+  height: 7px;
+  color: var(--cf-mint);
+  background: linear-gradient(var(--cf-line),var(--cf-line)) left center / 100% 1px no-repeat;
+}
+.chat-fact .cf-track::before {
+  content: "";
+  position: absolute;
+  left: var(--cf-base);
+  top: -2px;
+  height: 11px;
+  border-left: 1px solid #526068;
+}
+.chat-fact .cf-ink {
+  display: block;
+  position: absolute;
+  inset-block: 0;
+  border-radius: 0 2px 2px 0;
+  background: currentColor;
+}
+.chat-fact .cf-number { white-space: nowrap; font-weight: 570 }
+.chat-fact .cf-share { white-space: nowrap; color: var(--cf-label); font-size: 12px }
+.chat-fact .cf-labels, .chat-fact table.cf-preview thead th {
+  margin: 0;
+  min-height: 24px;
+  color: var(--cf-label);
+  font-size: 12px;
+  font-weight: 460;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.chat-fact table.cf-preview {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  table-layout: fixed;
+  border: 0;
+  border-collapse: collapse;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.chat-fact table.cf-preview :is(tr, th, td) {
+  position: static;
+  padding: 7px 8px 7px 0;
+  border: 0;
+  background: transparent;
+  vertical-align: middle;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.chat-fact table.cf-preview tr > :last-child { padding-right: 0 }
+.chat-fact table.cf-preview thead th { padding-top: 0 }
+.chat-fact table.cf-preview tbody td { border-top: 1px solid var(--cf-line) }
+.chat-fact .cf-sub {
+  display: block;
+  padding-top: 2px;
+  font-size: 11px;
+  color: var(--cf-label);
+}
+.chat-fact .cf-no-receipt { display: none }
+.chat-fact button.cf-open:is([data-when="4"], [data-when="5"]) { display: none }
+
+@container chat-fact (max-width: 600px) {
+  .chat-fact table.cf-preview tr > :nth-child(5) { display: none }
+  .chat-fact button.cf-open[data-when="5"] { display: block }
+}
+@container chat-fact (max-width: 450px) {
+  .chat-fact .cf-plot, .chat-fact .cf-plot.cf-shares { grid-template-columns: minmax(0, 1fr) fit-content(45%) }
+  .chat-fact .cf-share, .chat-fact .cf-spacer { display: none }
+  .chat-fact .cf-caption { padding: 0 }
+  .chat-fact .cf-caption > :nth-child(2) { display: inline; margin-left: 7px }
+  .chat-fact .cf-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 5px 0 11px;
+    height: 5px;
+  }
+  .chat-fact .cf-track::before { height: 9px }
+  .chat-fact table.cf-preview { font-size: 12px }
+  .chat-fact table.cf-preview tr > :nth-child(4) { display: none }
+  .chat-fact table.cf-preview tr > :nth-child(3) { padding-right: 0 }
+  .chat-fact .cf-no-receipt { display: block; color: var(--cf-amber); font-size: 11px }
+  .chat-fact button.cf-ask { display: inline-block; min-height: 24px }
+  .chat-fact button.cf-open[data-when="4"] { display: block }
+}
