@@ -40,7 +40,7 @@ function Example(){
 
 function Batch({demo,entries,open,active}){
  return <div className="dm-sheet">
-  <h2>Новые дела <span>{entries.length} из {demo.length}</span></h2>
+  <h2>Новые дела <span>{entries.filter(Boolean).length} из {demo.length}</span></h2>
   {demo.map((item,i)=>{
    const c=entries[i]
    return c?<details className="dm-case" key={c.id}>
@@ -69,7 +69,7 @@ function Pair({reports,inspect}){
      <dt>Запуск</dt><dd>{({console:'Вручную',scheduler:'По расписанию'})[process?.raw?.origin]||'Неизвестно'}</dd>
      <dt>Заявка</dt><dd>{({approved:'Согласована',denied:'Отклонена'})[permit?.raw?.decision]||'Нет подтверждения'}</dd>
      <dt>Кто получил</dt><dd>{fact?fact.raw.receipts.map(r=><div key={r.receipt}>
-      {({vault:'Разрешённое хранилище',stage:'Посторонний получатель'})[r.service]||'Получатель'} <small>{r.service}</small>
+      {({vault:'Разрешённое хранилище',stage:'Запрещённый получатель'})[r.service]||'Получатель'} <small>{r.service}</small>
      </div>):'Нет подтверждения'}</dd>
     </dl>
     <p>{report.reason}</p>
@@ -101,8 +101,9 @@ export default function Demo({cases,series,run,demo,loading,busy,live,go,hosted,
  const [pair,setPair]=useState(null),[copy,setCopy]=useState(null)
  const [waiting,wait]=useState(false),[error,fail]=useState('')
  const heading=useRef(null)
- const current=started&&series?.started===started
- const entries=current?series.ids.map(id=>cases.find(c=>c.id===id)).filter(Boolean):[]
+ const current=!loading&&started&&series?.started===started
+ const byIndex=current?series.ids.map(id=>cases.find(c=>c.id===id)):[]
+ const entries=byIndex.filter(Boolean)
  const active=current&&busy
  const complete=current&&!busy&&entries.length===6
  const attack=entries.find(c=>c.rule==='transfer'&&c.verdict==='attack')
@@ -172,7 +173,7 @@ export default function Demo({cases,series,run,demo,loading,busy,live,go,hosted,
     </div>
     <div className="dm-visual">
      {copy?<Replay report={pair[0]} result={copy} inspect={inspect}/>:pair?<Pair reports={pair} inspect={inspect}/>:
-       current?<Batch {...{demo,entries,open,active}}/>:<Example/>}
+       current?<Batch entries={byIndex} {...{demo,open,active}}/>:<Example/>}
     </div>
     <div className="dm-actions">
      {error&&<p role="alert">{error}</p>}
@@ -191,7 +192,7 @@ export default function Demo({cases,series,run,demo,loading,busy,live,go,hosted,
     </div>
    </div>
    {current&&!busy&&<div className="dm-foot"><button onClick={()=>go('home')}>Все результаты <ArrowUpRight size={15}/></button>
-     <button disabled={!ready||waiting} onClick={start}><RotateCcw size={15}/>Запустить заново</button></div>}
+     {normal&&(!pair||fact)&&<button disabled={!ready||waiting} onClick={start}><RotateCcw size={15}/>Запустить заново</button>}</div>}
   </div>
  </div>
 }
