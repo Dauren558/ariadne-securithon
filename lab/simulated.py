@@ -10,6 +10,8 @@ from .node import (ACCOUNTS, NODES, Activity, LabSensor, Probe, Rule, Alert,
 
 
 class DemoSensor(LabSensor):
+    environment = "simulated"
+
     def read(self, query):
         if query.probe not in (Probe.PROCESS, Probe.NETWORK):
             return super().read(query)
@@ -67,3 +69,28 @@ def simulated(activity: Activity):
         rule = Rule.ACCESS if attempts >= 5 else Rule.TRANSFER if size >= 262144 else Rule.CHANGE
         alert = Alert(id=secrets.token_hex(6), rule=rule, node=node, session=sid, occurred_at=now())
         yield alert, DemoSensor(root, alert, proc, links, sha(b"version=1"), expected, activity.offline)
+
+
+@contextmanager
+def hosted_exercise(activity: Activity):
+    """Use only our disposable job, never an arbitrary process or user destination."""
+    from contextlib import ExitStack
+    from .node import laboratory
+    from soc.domain import Query
+    import psutil
+    import subprocess
+    import logging
+    with ExitStack() as job:
+        try:
+            alert, sensor = job.enter_context(laboratory(activity))
+            # Fail over explicitly if this runtime cannot read the child process table.
+            for probe in (Probe.PROCESS,Probe.NETWORK):
+                if probe != activity.offline:
+                    sensor.read(Query(alert_id=alert.id,session=alert.session,node=alert.node,probe=probe))
+        except (psutil.Error,OSError,LookupError,ValueError,subprocess.SubprocessError,RuntimeError) as exc:
+            logging.warning("Hosted lab fallback: %s",type(exc).__name__)
+            job.close()
+            with simulated(activity) as simulated_job:
+                yield simulated_job
+            return
+        yield alert,sensor

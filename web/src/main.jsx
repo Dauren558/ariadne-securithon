@@ -158,6 +158,8 @@ function Workspace({data,inspect,challenge,work,select,fail,explore}){
       <span className={data.severity}><Signal size={16}/> {severity[data.severity]}</span>
       <i/><span><Timer size={16}/>{duration(data.elapsed_ms)} <em>/ 60 с</em></span>
       <i/><span><ScanEye size={16}/>{data.observations.length} проверок</span>
+      {hosted&&<span>{data.environment==='worker'?'Учебный процесс и сеть':'Симуляция датчиков'}</span>}
+      <span>{data.model?.state==='used'?data.model.name:'Без языковой модели'}</span>
       <i/><span><GitFork size={16}/>{data.hypotheses.length} версий</span>
     </div>
     <div className="workspace">

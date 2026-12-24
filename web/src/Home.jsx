@@ -88,6 +88,8 @@ function Reading({data,open,inspect,ask,single=false}){
    <h2>{data.title}</h2>
    <div className="hm-result"><Outcome value={data.verdict}/><span>Уровень угрозы · {({critical:"критический",high:"высокий",medium:"средний",low:"низкий"})[data.severity]}</span></div>
    <p className="hm-reason">{data.reason}</p>
+   <div className="hm-runtime"><span>{data.environment==='simulated'||data.observations.some(o=>o.source?.startsWith('demo.'))?'Симуляция датчиков':'Учебный процесс и сеть'}</span>
+    <span>{data.model?.state==='used'?'Модель · '+data.model.name:data.model?.state==='fallback'?'Резервный план · модель не ответила':'Планировщик без модели'}</span></div>
    {data.deliveries?.some(r=>!r.tx)&&<button className="hm-missing" onClick={()=>inspect(data.observations.find(o=>o.probe==='receipt'))}>Нет номера в квитанции · Сверить отправку <ChevronRight size={15}/></button>}
    <div className="hm-facts" aria-label="Источники вывода">{facts.map(f=><button key={f.ref} onClick={()=>inspect(f)} title={f.summary}><i data-state={f.state}/>{f.label}<ArrowUpRight size={12}/></button>)}</div>
    {data.observations.some(o=>o.state==="unknown")&&<p className="hm-gap">Не удалось проверить · {data.observations.filter(o=>o.state==="unknown").map(o=>o.label).join(", ")}</p>}
@@ -187,7 +189,7 @@ export default function Home({cases,data,select,open,ask,inspect,lab,run,demo,lo
     </div>
     <div className="hm-demo">
      <p>Ариадна проверяет подозрительные события, отличает атаки от обычной работы и объясняет, что делать дальше.
-       {hosted&&<strong>Онлайн-демо · события смоделированы, история временная</strong>}</p>
+       {hosted&&<strong>Учебный стенд · источник указан в деле</strong>}</p>
      <a href="/?demo=1" onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();go('demo')}}}>Показ по шагам <ArrowRight size={16}/></a>
     </div>
     <div className="hm-ribbon">

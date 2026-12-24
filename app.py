@@ -34,7 +34,8 @@ class Approval(Model):
 
 def create_app(db_path: Path | None = None, *, use_model=True, hosted=False):
     if hosted:
-        from lab.simulated import simulated as environment
+        from lab.simulated import simulated, hosted_exercise
+        environment = hosted_exercise if len(os.getenv("ARIADNE_OPERATOR_PASSWORD","")) >= 16 else simulated
     else:
         environment = laboratory
     pending, live, timers = {}, {}, set()
@@ -58,13 +59,14 @@ def create_app(db_path: Path | None = None, *, use_model=True, hosted=False):
 
     app = FastAPI(title="ARIADNE", lifespan=lifespan, docs_url=None, redoc_url=None,openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*.vercel.app"] if hosted else ["127.0.0.1", "localhost", "testserver"])
-    protected=operator_session.attach(app)
+    protected=operator_session.attach(app,store if hosted else None)
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
         if hosted and (request.headers.get("x-claude-key") or
                 request.url.path in {"/api/lab/events", "/api/alerts"} or
-                (request.method != "GET" and request.url.path == "/api/studio/sources")):
+                (request.method != "GET" and request.url.path == "/api/studio/sources"
+                 and len(os.getenv("ARIADNE_OPERATOR_PASSWORD","")) < 16)):
             return JSONResponse({"detail":"Доступно только на локальном стенде."}, status_code=403)
         origin = request.headers.get("origin")
         if request.method != "GET" and (
@@ -167,6 +169,7 @@ def create_app(db_path: Path | None = None, *, use_model=True, hosted=False):
         try:
             result = await investigate(alert, sensor, use_model=use_model,
                                        on_step=live[alert.id]["steps"].append)
+            result["environment"] = getattr(sensor,"environment","worker")
             store.save(result)
             return store.get(alert.id)
         finally:

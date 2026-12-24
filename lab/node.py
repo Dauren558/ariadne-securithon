@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import secrets
 import socket
@@ -104,6 +105,7 @@ def laboratory(activity: Activity):
             [python, "-I", str(Path(__file__).with_name("worker.py").resolve()),
              activity.origin, target_ports, str(size)],
             cwd=root, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+            env={k:os.environ[k] for k in ("PATH","LD_LIBRARY_PATH","SYSTEMROOT","WINDIR","LANG") if k in os.environ},
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         stack.callback(dispose, worker)

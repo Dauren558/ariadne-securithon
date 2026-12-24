@@ -31,7 +31,7 @@ def open_source(store, source):
         bank.require_profile(source)
         return bank.catalog(store.path.parent,source)
     if source == "service":
-        if os.getenv("VERCEL") == "1":
+        if os.getenv("VERCEL") == "1" and len(os.getenv("ARIADNE_OPERATOR_PASSWORD","")) < 16:
             raise ValueError("Процессы сервера доступны только на локальном стенде.")
         cat = service.catalog()
     elif source == "archive" or source.startswith("case:"):

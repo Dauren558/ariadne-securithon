@@ -157,7 +157,7 @@ export default function Demo({cases,series,run,demo,loading,busy,live,go,hosted,
     <li key={name} aria-current={step===i?'step':undefined} data-done={i<step}>
       {i<step?<Check size={16}/>:<span>{i+1}</span>}{name}
     </li>)}</ol>
-   {hosted&&<p className="dm-online">Онлайн-демо · события смоделированы, история временная</p>}
+   {hosted&&<p className="dm-online">Учебный стенд · откройте дело, чтобы проверить источники</p>}
    <div className={'dm-stage'+(current?'':' dm-intro')}>
     <div className="dm-copy">
      <h1 id="dm-title" ref={heading} tabIndex="-1">{title}</h1>

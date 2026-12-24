@@ -1,6 +1,9 @@
 """Vercel entry point. Each browser has a bounded disposable workspace."""
 from collections import OrderedDict
 import os
+import asyncio
+import logging
+from soc import checkpoint
 from pathlib import Path
 import secrets
 from tempfile import TemporaryDirectory
@@ -31,13 +34,23 @@ def _acquire(token):
         if token not in _active:
             if len(_active) >= 24:
                 return None, None
-            token = secrets.token_urlsafe(32)
             folder = TemporaryDirectory(dir=_ROOT.name)
+            restored = False
+            if checkpoint.enabled() and checkpoint.valid(token):
+                try:
+                    restored = checkpoint.restore(token,folder.name)
+                except Exception as exc:
+                    logging.warning("Checkpoint read: %s",type(exc).__name__)
+                    folder.cleanup()
+                    raise
+            if not restored:
+                token = checkpoint.issue() if checkpoint.enabled() else secrets.token_urlsafe(32)
             cloud = (len(os.getenv("ARIADNE_OPERATOR_PASSWORD", "")) >= 16
                      and bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
                      and os.getenv("ARIADNE_PROVIDER") == "claude")
             instance = create_app(Path(folder.name)/"cases.sqlite3", use_model=cloud, hosted=True)
-            _active[token] = dict(app=instance, dir=folder, busy=0, writes=0, time=now)
+            _active[token] = dict(app=instance, dir=folder, busy=0, writes=0, time=now,
+                                  checkpoint_lock=Lock(), saved=restored)
         space = _active[token]
         space["time"] = now
         space["busy"] += 1
@@ -52,10 +65,14 @@ async def route(scope, receive, send):
     req = Request(scope)
     if not req.url.path.startswith("/api/"):
         return await JSONResponse({"detail":"Страница не найдена."},404)(scope,receive,send)
-    if int(req.headers.get("content-length") or 0) > 65536:
+    limit = 4*1024*1024 if req.url.path == "/api/studio/sources" else 65536
+    if int(req.headers.get("content-length") or 0) > limit:
         return await JSONResponse({"detail":"Сократите запрос."},413)(scope,receive,send)
     old = req.cookies.get(_COOKIE)
-    token, space = _acquire(old)
+    try:
+        token, space = await asyncio.to_thread(_acquire,old)
+    except Exception:
+        return await JSONResponse({"detail":"Не удалось восстановить показ. Повторите запрос."},503)(scope,receive,send)
     if space is None:
         return await JSONResponse({"detail":"Стенд занят. Повторите позже."},429)(scope,receive,send)
 
@@ -63,14 +80,26 @@ async def route(scope, receive, send):
         if message["type"] == "http.response.start":
             headers = MutableHeaders(scope=message)
             headers["cache-control"] = "private, no-store"
+            if checkpoint.enabled() and req.method=="POST" and 200<=message["status"]<300 and req.url.path not in {
+                "/api/dialog/stream","/api/lab/query"}:
+                def commit():
+                    with space["checkpoint_lock"]:
+                        checkpoint.save(token,space["dir"].name)
+                try:
+                    await asyncio.to_thread(commit)
+                    space["saved"]=True
+                except Exception as exc:
+                    space["saved"]=False
+                    logging.warning("Checkpoint write: %s", type(exc).__name__)
+            headers["x-ariadne-workspace"]="private" if space["saved"] else "temporary"
             if old != token:
-                headers.append("set-cookie", f"{_COOKIE}={token}; HttpOnly; Secure; SameSite=Strict; Path=/api")
+                headers.append("set-cookie", f"{_COOKIE}={token}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=28800")
         await send(message)
 
     try:
         if req.method != "GET":
             space["writes"] += 1
-            if space["writes"] > 200:
+            if space["writes"] > 200 and req.url.path != "/api/operator/logout":
                 return await JSONResponse({"detail":"Лимит показа исчерпан. Откройте новое приватное окно."},
                                           429)(scope, receive, emit)
         await space["app"](scope, receive, emit)

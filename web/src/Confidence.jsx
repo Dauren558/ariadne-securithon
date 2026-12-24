@@ -46,7 +46,9 @@ export default function Confidence({data,inspect,compact=false}){
     {error&&<p role="alert">{error}</p>}
   </div>}
   <a className="why-handoff" download href={'/api/cases/'+data.alert.id+'/handoff'}>Скачать сводку для коллеги · TXT</a>
-  <details className="why-method"><summary>Как выбирали, что проверить?</summary>
+  <details className="why-method" open={!compact}><summary>Как выбирали, что проверить?</summary>
+   <p>На входе у агента только тип сигнала, узел, сеанс, номер и время. Условия эксперимента остаются на стенде.</p>
+   <div className="hm-runtime">{data.trace.filter(s=>s.kind==='plan').map((s,i)=><span key={s.seq} title={s.why}>{i+1}. {s.title}</span>)}</div>
    {shifts.map(r=><p key={r.seq}><b>{probes[r.probe]}.</b> {r.title} До проверки лидировала версия «{r.leading_before}». После — «{r.leading_after}».</p>)}
    {!shifts.length&&<p>Каждый новый факт сравнивается с возможными причинами. Чем больше противоречий, тем ниже место версии.</p>}
    <p>Планировщик учитывает пользу и стоимость каждого запроса. {data.model?.state==='used'?'Модель '+data.model.name+' предложила проверить источник «'+probes[data.model.check]+'».':'В этом деле планировщик работал без подсказки модели.'} Вывод определили правила сверки.</p>

@@ -12,7 +12,7 @@ LIFETIME = 8 * 3600
 PUBLIC = {"/api/operator/status", "/api/operator/login", "/api/operator/logout"}
 
 
-def attach(app):
+def attach(app,store=None):
     password=os.environ.get("ARIADNE_OPERATOR_PASSWORD","")
     from .bank import PROFILES
     scope=os.getenv("ARIADNE_BANK_PROFILE","")
@@ -21,13 +21,23 @@ def attach(app):
     role={"profile":scope} if scope else {}
     sessions={}
     recent=deque()
+    if store is not None:
+        with store.connection() as db:
+            db.execute("CREATE TABLE IF NOT EXISTS access_sessions (digest TEXT PRIMARY KEY, until REAL)")
+            sessions.update(db.execute("SELECT digest,until FROM access_sessions WHERE until>?",(time.time(),)).fetchall())
+
+    def sync_sessions():
+        if store is not None:
+            with store.connection() as db:
+                db.execute("DELETE FROM access_sessions")
+                db.executemany("INSERT INTO access_sessions VALUES (?,?)",list(sessions.items()))
 
     def key(request):
         value=request.cookies.get(COOKIE,"").encode()
         return sha256(value).digest()
 
     def valid(request):
-        return not password or sessions.get(key(request),0)>time.monotonic()
+        return not password or sessions.get(key(request),0)>time.time()
 
     def protected(request):
         path=request.url.path
@@ -53,16 +63,18 @@ def attach(app):
             raise HTTPException(401,"Неверный пароль аналитика.")
         recent.clear()
         for sid in list(sessions):
-            if sessions[sid]<=now or sid==key(request):
+            if sessions[sid]<=time.time() or sid==key(request):
                 del sessions[sid]
         token=secrets.token_urlsafe(32)
-        sessions[sha256(token.encode()).digest()]=now+LIFETIME
+        sessions[sha256(token.encode()).digest()]=time.time()+LIFETIME
+        sync_sessions()
         response.set_cookie(COOKIE,token,httponly=True,samesite="strict",max_age=LIFETIME,path="/api",secure=request.url.scheme=="https")
         return dict(enabled=True,authenticated=True,**role)
 
     @app.post("/api/operator/logout")
     async def logout(request:Request,response:Response):
         sessions.pop(key(request),None)
+        sync_sessions()
         response.delete_cookie(COOKIE,path="/api",httponly=True,samesite="strict",secure=request.url.scheme=="https")
         return dict(enabled=bool(password),authenticated=not password)
 

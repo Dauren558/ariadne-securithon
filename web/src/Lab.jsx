@@ -58,7 +58,7 @@ export function Lab({demo,close,run,initial=null,previous,hosted}) {
         <summary>Дополнительные условия{changed.length>0?' · изменено '+changed.length:''}</summary>
         {extra.map(render)}
       </details>
-      <div className="lab-submit"><small>{hosted?'Онлайн · показания датчиков смоделированы':'Учебный стенд · только локальные действия'}</small><button className="primary full" onClick={()=>run([form])}><FlaskConical/>Создать срабатывание</button></div>
+      <div className="lab-submit"><small>{hosted?'Учебный стенд · только тестовые данные':'Учебный стенд · только локальные действия'}</small><button className="primary full" onClick={()=>run([form])}><FlaskConical/>Создать срабатывание</button></div>
     </div>:<>
       {Object.entries(rules).map(([k,label],i)=>{
         const Icon=icon[k]

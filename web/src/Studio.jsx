@@ -57,7 +57,7 @@ function CommandBar({run,waiting,home,source,ask,setAsk,mode,setMode,cancel,open
 function SourcePanel({active,sources,change,catalog,current,show,upload,model,history,reopen,close,edit}){
  const [fold,expand]=useState('')
  return <div className="st-sources">
- <div className="st-sideTop"><b>Данные</b>{import.meta.env.VITE_HOSTED!=='1'&&<button aria-label="Добавить источник" title="Добавить источник" onClick={upload}><Plus size={17}/></button>}<button className="st-close-side" aria-label="Скрыть источники" onClick={close}><X size={17}/></button></div>
+ <div className="st-sideTop"><b>Данные</b>{<button aria-label="Добавить источник" title="Добавить источник" onClick={upload}><Plus size={17}/></button>}<button className="st-close-side" aria-label="Скрыть источники" onClick={close}><X size={17}/></button></div>
  <div className="st-sel"><Glyph name="bank" size={15}/><select value={active} aria-label="Источник данных" onChange={e=>change(e.target.value)}>{sources.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><ChevronDown size={14}/></div>
  <div className="st-sourceHint">{active==='service'?'Только процесс сервиса':active==='transit'?'Незнакомая схема':active==='office'?'Учебный снимок · 24 дек.':active==='archive'?catalog?.scopes+' дел · архив':active.startsWith('case:')?'Снимок дела':'Загруженный снимок'}</div>
  <div className="st-navigation">
@@ -140,7 +140,7 @@ export default function Studio({cases,openCase,request}){
  const [model,ai]=useState(null),[dialog,modal]=useState(''),[detail,showDetail]=useState(null),[history,setHistory]=useState([]),[profile,links]=useState(),[panel,side]=useState(false),[info,expand]=useState(false)
  const [raw,origin]=useState(null),[elapsed,setElapsed]=useState(0)
  const seq=useRef(0),uploadRef=useRef()
- const sources=[{id:'office',name:'Офис «Маяк»'},{id:'transit',name:'Пропуска · пример'},...(import.meta.env.VITE_HOSTED==='1'?[]:[{id:'service',name:'Сервис · онлайн'}]),{id:'archive',name:'Архив дел'},...bundles.map(b=>({id:'bundle:'+b.id,name:b.name})),...cases.map(c=>({id:'case:'+c.id,name:code(c.number)+' · '+c.node}))]
+ const sources=[{id:'office',name:'Офис «Маяк»'},{id:'transit',name:'Пропуска · пример'},{id:'service',name:'Сервис · онлайн'},{id:'archive',name:'Архив дел'},...bundles.map(b=>({id:'bundle:'+b.id,name:b.name})),...cases.map(c=>({id:'case:'+c.id,name:code(c.number)+' · '+c.node}))]
  const name=sources.find(s=>s.id===source)?.name
  function fail(e){setError(e.message);setWaiting(false)}
  function cancel(){seq.current++;setWaiting(false)}
@@ -176,7 +176,8 @@ export default function Studio({cases,openCase,request}){
  function refreshSources(){return api('studio/sources').then(setBundles)}
  async function upload(e){
    const files=Array.from(e.target.files||[]),file=files[0];if(!file)return
-   try{if(files.reduce((a,f)=>a+f.size,0)>8388608)throw Error('Размер снимка превышает 8 МиБ')
+   try{if(import.meta.env.VITE_HOSTED==='1'&&files.reduce((a,f)=>a+f.size,0)>2097152)throw Error('Для загрузки на сайт выберите учебные файлы общим размером до 2 МиБ.')
+     if(files.reduce((a,f)=>a+f.size,0)>8388608)throw Error('Размер снимка превышает 8 МиБ')
      const csv=files.every(f=>/\.csv$/i.test(f.name))
      if(!csv&&files.length!==1)throw Error('Выберите один JSON или несколько CSV.')
      const data=csv?{csv:await Promise.all(files.map(async f=>({name:f.name.toLowerCase(),text:await f.text()})))}:JSON.parse((await file.text()).replace(/^\uFEFF/,''))
@@ -233,7 +234,7 @@ export default function Studio({cases,openCase,request}){
  {!history.length&&<p>Задайте вопрос аналитику. Ответ, исходные данные и шаги появятся здесь.</p>}
  {history.map(h=><button key={h.id} className="st-note" onClick={()=>reopen(h)}><b>{humanQuestion(h.question)}</b><span>{moment(h.at)} · {h.title}</span></button>)}</Modal>}
  {dialog==='upload'&&<Modal title="Добавить источник" close={()=>modal('')}>
- <p>Выберите один JSON или несколько CSV в UTF-8 общим размером до 8 МиБ. Имя CSV станет именем таблицы. Поддерживаются запятая, точка с запятой и табуляция.</p>
+ <p>Выберите один JSON или несколько CSV в UTF-8 общим размером до {import.meta.env.VITE_HOSTED==='1'?2:8} МиБ. Только учебные данные. Имя CSV станет именем таблицы. Поддерживаются запятая, точка с запятой и табуляция.</p>
  <p>До 10 000 строк на таблицу. Имена таблиц и полей — строчными латинскими буквами, с цифрами и подчёркиванием. Снимки и история хранятся в каталоге проекта. Используйте обезличенные данные.</p>
  <pre>{JSON.stringify({name:'Мой отдел',tables:{users:[{actor:'user.01'}]}},null,2)}</pre>
  <a className="st-next" href="/api/studio/sample" download><Download size={15}/>Скачать пример с шестью таблицами</a>
