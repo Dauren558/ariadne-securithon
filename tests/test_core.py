@@ -168,6 +168,9 @@ def test_approval_scope_single_use(client):
     assert client.get(path).json()["session_active"]
     ok = client.post(path+"/approve",json=params).json()
     assert not ok["session_active"] and ok["response"]["approved"]
+    handoff = client.get(path+"/handoff").text
+    assert "Исходные рекомендации" in handoff and "Дальнейшие действия" not in handoff
+    assert "Тестовый сеанс завершён аналитиком." in handoff
     assert client.post(path+"/approve",json=params).status_code == 409
     assert client.get(other).json()["session_active"]
     trace = [json.loads(line) for line in client.get(path+"/trace").text.splitlines()]

@@ -215,7 +215,8 @@ def create_app(db_path: Path | None = None, *, use_model=True, hosted=False):
                 rows.append(f"- {obs['label']} · {obs['source']} · {obs['ref']} · {obs['summary']}")
         rows.extend(["", "Что ещё выяснить", *(case.get("gaps") or
             ["Проверить подлинность журналов. Учётная запись не устанавливает личность человека."])])
-        rows.extend(["", "Дальнейшие действия", *case["actions"], "",
+        rows.extend(["", "Исходные рекомендации" if case["response"] else "Дальнейшие действия",
+                     *case["actions"], "",
                      "Тестовый сеанс завершён аналитиком." if case["response"] else
                      "Подтверждённого завершения тестового сеанса в деле нет.",
                      f"Журнал шагов · case-{case_id}.jsonl", f"Контрольная сумма дела · {case['checksum']}"])
