@@ -297,9 +297,11 @@ function App({locked,logout,bankScope}){
         const startedAt=performance.now()
         const progress={index:i+1,total:activities.length,rule:activity.rule}
         setLive(null);setBusy(progress)
-        let result
+        let result, snapshot
         if(hosted){
-          result=await api('lab/run',activity)
+          const run=await api('lab/run?include_list=true',activity)
+          result=run.report||run
+          snapshot=run.cases
         }else{
           const trigger=await api('lab/events',activity)
           setBusy({...progress,id:trigger.id})
@@ -307,7 +309,7 @@ function App({locked,logout,bankScope}){
         }
         ids.push(result.alert.id)
         if(activePage.current==='home'&&sequence.current===ticket)setData(result)
-        setCases(await api('cases'))
+        setCases(snapshot||await api('cases'))
         visibleMs.push(Math.round(performance.now()-startedAt))
         setSeries({...batch,ids:[...ids],visibleMs:[...visibleMs]})
       }

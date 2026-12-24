@@ -155,7 +155,8 @@ def attach(app, store, model):
         return read(key)
 
     @app.post("/api/studio/ask")
-    async def ask(q: Ask):
+    async def ask(q: Ask, request: Request):
+        request.state.preview_only = bool(q.preview)
         start = monotonic()
         cat = await asyncio.to_thread(open_source,store,q.source)
         parent = await asyncio.to_thread(read,q.parent) if q.parent else None

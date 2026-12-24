@@ -178,9 +178,12 @@ def create_app(db_path: Path | None = None, *, use_model=True, hosted=False):
 
     if hosted:
         @app.post("/api/lab/run")
-        async def run_hosted(activity: Activity):
-            # The sensor exists for this invocation only.
-            return await submit(await prepare(activity))
+        async def run_hosted(activity: Activity, include_list: bool=False):
+            # Read the summary and report from the same committed workspace.
+            report = await submit(await prepare(activity))
+            if include_list:
+                return {"report":report, "cases":store.list()}
+            return report
 
     @app.get("/api/cases/{case_id}")
     def report(case_id: str):

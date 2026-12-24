@@ -3,6 +3,7 @@ from collections import OrderedDict
 import os
 import asyncio
 import logging
+import time
 from soc import checkpoint
 from pathlib import Path
 import secrets
@@ -38,7 +39,12 @@ def _acquire(token):
             restored = False
             if checkpoint.enabled() and checkpoint.valid(token):
                 try:
-                    restored = checkpoint.restore(token,folder.name)
+                    for delay in (0, .15, .4):
+                        if delay:
+                            time.sleep(delay)
+                        restored = checkpoint.restore(token,folder.name)
+                        if restored:
+                            break
                 except Exception as exc:
                     logging.warning("Checkpoint read: %s",type(exc).__name__)
                     folder.cleanup()
@@ -77,16 +83,28 @@ async def route(scope, receive, send):
         return await JSONResponse({"detail":"Стенд занят. Повторите позже."},429)(scope,receive,send)
 
     async def emit(message):
+        nonlocal token
         if message["type"] == "http.response.start":
             headers = MutableHeaders(scope=message)
             headers["cache-control"] = "private, no-store"
-            if checkpoint.enabled() and req.method=="POST" and 200<=message["status"]<300 and req.url.path not in {
-                "/api/dialog/stream","/api/lab/query"}:
+            if (checkpoint.enabled() and req.method=="POST" and 200<=message["status"]<300
+                    and not scope.get("state",{}).get("preview_only")
+                    and req.url.path not in {"/api/lab/query","/api/revisions/preview"}
+                    and not req.url.path.endswith(("/replay","/query"))):
+                # A fresh private URL per revision prevents another function instance
+                # or the Blob cache from serving the previous database after a write.
                 def commit():
                     with space["checkpoint_lock"]:
-                        checkpoint.save(token,space["dir"].name)
+                        version = checkpoint.issue()
+                        checkpoint.save(version,space["dir"].name)
+                        with _guard:
+                            for key in list(_active):
+                                if _active[key] is space:
+                                    _active.pop(key)
+                            _active[version] = space
+                        return version
                 try:
-                    await asyncio.to_thread(commit)
+                    token = await asyncio.to_thread(commit)
                     space["saved"]=True
                 except Exception as exc:
                     space["saved"]=False
@@ -102,7 +120,16 @@ async def route(scope, receive, send):
             if space["writes"] > 200 and req.url.path != "/api/operator/logout":
                 return await JSONResponse({"detail":"Лимит показа исчерпан. Откройте новое приватное окно."},
                                           429)(scope, receive, emit)
-        await space["app"](scope, receive, emit)
+        if req.url.path=="/api/dialog/stream" and checkpoint.enabled():
+            # The last chunk commits the turn. Set the new cookie only afterwards.
+            messages=[]
+            async def buffer(part):
+                messages.append(part)
+            await space["app"](scope,receive,buffer)
+            for part in messages:
+                await emit(part)
+        else:
+            await space["app"](scope, receive, emit)
     finally:
         with _guard:
             space["busy"] -= 1

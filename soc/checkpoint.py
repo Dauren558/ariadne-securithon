@@ -1,5 +1,6 @@
 """Private per-browser recovery for the exercise. Never store API keys or raw session cookies."""
 import hashlib
+import time
 import hmac
 import io
 import os
@@ -23,13 +24,14 @@ def _seal(value):
 
 
 def issue():
-    raw=secrets.token_urlsafe(32)
+    raw=f"{int(time.time()):010d}-"+secrets.token_urlsafe(24)
     return raw+"."+_seal(raw)
 
 
 def valid(token):
     return bool(token and re.fullmatch(r"[a-zA-Z0-9_-]{43}\.[a-f0-9]{64}",token)
-                and hmac.compare_digest(token[44:],_seal(token[:43])))
+                and hmac.compare_digest(token[44:],_seal(token[:43]))
+                and (not re.match(r"^\d{10}-",token) or time.time()-int(token[:10])<28800))
 
 
 def _key(token):
@@ -49,7 +51,7 @@ def save(token,folder):
                 archive.writestr(filename,copy.serialize())
     if sum(f.file_size for f in archive.infolist())>LIMIT:
         raise ValueError("Workspace too large")
-    blob.put_blob(_key(token),output.getvalue(),access="private",allow_overwrite=True,
+    blob.put_blob(_key(token),output.getvalue(),access="private",allow_overwrite=False,
                   content_type="application/zip",cache_control_max_age=60)
 
 
