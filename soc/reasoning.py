@@ -311,6 +311,11 @@ def decide(alert: Alert, facts: Facts) -> dict:
                 gaps = ["Уточнить причину запрета операции при штатной телеметрии"]
         reason = "Для решения не хватает подтверждения. " + gaps[0] + "."
         actions = [g + "." for g in gaps]
+        if mixed and not denied:
+            reason = ("Программа запустилась по расписанию. Одна копия пришла в разрешённое "
+                      f"хранилище vault, ещё одна — на {other}. Причина второй отправки неизвестна.")
+            actions = ["Сверьте список адресатов задания с заявкой. Уточните, кто добавил второй адрес."]
+            gaps = ["Установить причину появления второго адресата"]
         absent = next((k for k in MISSING_SOURCE if (k not in facts or facts[k].state=="unknown")
                        and any("«"+LABEL[k]+"»" in g for g in gaps)), None)
         if absent:

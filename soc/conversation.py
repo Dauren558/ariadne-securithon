@@ -15,6 +15,9 @@ async def classify(text,use_model):
     """Free-form questions can choose a subject, never the answer or the verdict."""
     q=clean(text)
     for pattern,topic in (
+        (r"что (?:мне |нам )?(?:еще |теперь |дальше )?(?:проверить|сверить|уточнить|запросить)|следующ\w* шаг|как поступить","next"),
+        (r"(измен|смен|поменя|менял).{0,18}(верси|гипотез)|(?:верси|гипотез).{0,18}(меня|измен|смен)","proof"),
+        (r"взлом|ошиб(ся|лась|иться|аешь|ка в вывод|лись)|можешь ошиб|достовер|насколько точ|точно ли|что если|а если|альтернатив|какие (еще )?версии|гипотез|абдук|какие технолог|как ии|как (ты |агент )?(реш|определ|приш|выб)", "proof"),
         (r"что (мне )?(теперь )?(делать|дальше)|делать дальше|закры[вт]|рекоменд|меры|как реагир","next"),
         (r"раньше|предыдущ|бывало|повторял|прошл(ый|ые|ая)|до этого","previous"),
         (r"когда|во сколько|сколько времени|в какое время|дата события","time"),
@@ -137,6 +140,42 @@ def describe(cat,verdict,question,topic="recap"):
         lead+=reason+" Самого текста файла в деле нет."
     elif topic=="proof":
         lead=reason+" "+details+" "+trigger
+        names={"attack":"атака по правилам стенда","false_positive":"ложная тревога","review":"нужна проверка специалиста"}
+        limit="Записи показывают действия учётной записи. По ним нельзя доказать личность человека или его намерения."
+        versions=verdict.get("hypotheses",[])
+        if re.search(r"(измен|смен|поменя|менял).{0,18}(верси|гипотез)|(?:верси|гипотез).{0,18}(меня|измен|смен)",q):
+            readings=getattr(cat,"rankings",{}).get(key,[])
+            changed=[step for step in readings if step["leading_before"]!=step["leading_after"]]
+            if changed:
+                s=changed[-1]
+                lead=(f"До проверки лидировала версия «{s['leading_before']}». "
+                      f"После записи «{s['title']}» лучше подошла версия «{s['leading_after']}». "
+                      "При каждом новом факте мы пересматриваем порядок версий. "+reason)
+            elif readings:
+                lead="В этом деле ведущая версия не менялась. "+reason
+            else:
+                lead="В архиве этого дела нет истории смены версий. "+reason
+        elif re.search(r"гипотез|альтернатив|версии|абдук|как (ты |агент )?(выб|реш)|какие технолог|как ии",q) and versions:
+            labels={obs.ref:p for p,obs in facts.items()}
+            from .domain import LABEL
+            second=versions[1]
+            conflicts=", ".join(LABEL[labels[ref]].lower() for ref in second["against"] if ref in labels)
+            lead=(f"Лучше всего исходные записи объясняет версия «{versions[0]['title']}». "
+                  f"Другая версия — «{second['title']}». "
+                  +("Ей противоречат данные из источников — "+conflicts+". " if conflicts else "Одних исходных записей недостаточно, чтобы исключить её. ")
+                  +"Агент сравнивает версии и выбирает следующую проверку с учётом её пользы и стоимости. "
+                  +"Правила отдельно сверяют подтверждения. "+reason)
+        elif re.search(r"ошиб|уверен|достовер|насколько точ|точно ли|без квитанц|а если|что если|взлом",q):
+            from .domain import LABEL, PIVOT
+            needed=PIVOT[verdict["focus"]]
+            test=next((r for r in verdict["sensitivity"] if r["probe"]==needed),None)
+            lead="Вывод — "+names[verdict["verdict"]]+". "+reason+" "+limit
+            if test and test["without"]!=verdict["verdict"]:
+                lead+=f" На копии без источника «{LABEL[needed]}» результат меняется — {names[test['without']]}."
+            elif verdict["verdict"]=="review":
+                lead+=" "+verdict["actions"][0]
+            if "ошиб" in q or "уверен" in q:
+                lead="Ошибка возможна, если журналы неверны или неполны. "+lead
     suggestions={"change":"Как сверили файл?","transfer":"Кто получил файл?","access":"Как проверили вход?"}
     return dict(summary=lead,story=verdict["explanation"],topic=topic,followups=[
         "Почему такой вывод?",suggestions[a.rule],"Кто запустил программу?","Что делать дальше?"])

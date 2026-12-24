@@ -116,16 +116,19 @@ class Catalog:
 
     @classmethod
     def archive(cls, reports):
-        alerts, facts, verdicts = {}, {}, {}
+        alerts, facts, verdicts, rankings = {}, {}, {}, {}
         for report in reports:
             a = Alert.model_validate(report["alert"])
+            rankings[a.id] = [s for s in report.get("trace", []) if s.get("kind")=="read" and s.get("leading_after")]
             alerts[a.id], facts[a.id], verdicts[a.id] = a, {}, report["verdict"]
             for row in report["observations"]:
                 o = Observation.model_validate({k: row[k] for k in Observation.model_fields})
                 if o.ref != row["ref"]:
                     raise ValueError("Не совпадает идентификатор наблюдения")
                 facts[a.id][o.query.probe] = o
-        return cls(alerts, facts, verdicts=verdicts)
+        cat = cls(alerts, facts, verdicts=verdicts)
+        cat.rankings = rankings
+        return cat
 
     def _coverage(self, scope):
         for p, b in BINDINGS.items():

@@ -20,6 +20,7 @@ import Glyph from './visual/Glyph'
 import './ocean.css'
 import './case-theme.css'
 import './demo.css'
+import Confidence from './Confidence'
 
 const Guide=React.lazy(()=>import('./Guide'))
 const Demo=React.lazy(()=>import('./Demo'))
@@ -100,6 +101,7 @@ function Decision({data,challenge,inspect}){
     <div className={'decision-title '+data.verdict}><Icon size={23}/>{data.verdict==='review'?'Нужен специалист':data.verdict==='attack'?'Атака подтверждена':'Ложное срабатывание'}</div>
     <p>{data.reason}</p>
     <div className="refs">{data.evidence.map(r=><button key={r} onClick={()=>inspect(fact(r))} title={fact(r)?.summary}>{fact(r)?.label}</button>)}</div>
+    <Confidence key={data.alert.id} data={data} inspect={inspect} compact/>
     <hr/>
     <h3><ListChecks size={18}/>Ответные действия</h3>
     <ol>{data.actions.map((a,i)=><li key={i}>{a}</li>)}</ol>
@@ -229,7 +231,11 @@ function App({locked,logout}){
   }
   function viewCase(id){go('case',id);select(id)}
   function explore(id){go('studio');askCase({id})}
-  function openLab(index=null){if(demo.length&&!busy)setLab({initial:Number.isInteger(index)&&demo[index]?index:null})}
+  function openLab(index=null){
+    if(!demo.length||busy)return
+    const previous=index?.rule?index:null
+    setLab({initial:previous?1:Number.isInteger(index)&&demo[index]?index:null,previous})
+  }
   useEffect(()=>{
     function back(){location.reload()}
     window.addEventListener('popstate',back)
@@ -260,7 +266,7 @@ function App({locked,logout}){
   useEffect(()=>{
     Promise.all([api('cases'),api('lab/demo')]).then(async ([list,examples])=>{
       setCases(list);setDemo(examples)
-      if(initialPage==='home'&&query.has('lab')&&examples.length>1){
+      if(initialPage==='home'&&(query.has('lab')||query.has('jury'))&&examples.length>1){
         setLab({initial:1});window.history.replaceState(window.history.state,'','/')
       }
       if(series&&!series.ids.some(id=>list.some(c=>c.id===id))){setSeries(null);try{sessionStorage.removeItem('ariadne.batch')}catch{}}
@@ -278,11 +284,15 @@ function App({locked,logout}){
     if(busy||!activities.length)return
     setLab(false);setError('')
     if(!tourStart)go('home')
-    const started=tourStart||Date.now(),ids=[]
-    setSeries({started,ids:[],total:activities.length})
+    const started=tourStart||Date.now(),ids=[],visibleMs=[]
+    const single=activities.length===1
+    const saved=single?(series?.total===6&&series.ids.length===6?{started:series.started,ids:series.ids,total:6,visibleMs:series.visibleMs}:series?.saved):null
+    const batch={started,total:activities.length,activity:single?activities[0]:null,saved}
+    setSeries({...batch,ids:[],visibleMs:[]})
     const ticket=++sequence.current
     try{
       for(const [i,activity] of activities.entries()){
+        const startedAt=performance.now()
         const progress={index:i+1,total:activities.length,rule:activity.rule}
         setLive(null);setBusy(progress)
         let result
@@ -296,7 +306,8 @@ function App({locked,logout}){
         ids.push(result.alert.id)
         if(activePage.current==='home'&&sequence.current===ticket)setData(result)
         setCases(await api('cases'))
-        setSeries({started,ids:[...ids],total:activities.length})
+        visibleMs.push(Math.round(performance.now()-startedAt))
+        setSeries({...batch,ids:[...ids],visibleMs:[...visibleMs]})
       }
     }catch(e){fail(e)}finally{setBusy(null);setLive(null)}
   }
@@ -309,7 +320,7 @@ function App({locked,logout}){
   return <>
     <Navigation page={page} go={go} count={cases.length} lab={()=>openLab()} help={()=>guide(true)} {...{busy,locked,logout}}/>
     <div id="work-area" tabIndex="-1">
-    {page==='home'&&<Home help={()=>guide(true)} {...{cases,data,select,lab:openLab,run,demo,loading,busy,live,series,go,hosted}} open={viewCase} ask={explore} inspect={(item,d)=>{setCaseDetail(d);setDetail(item)}}/>}
+    {page==='home'&&<Home restoreSeries={()=>{if(series?.saved){setSeries(series.saved);history.pushState({tour:series.saved.started},'','/?demo=1');setPage('demo')}}} help={()=>guide(true)} {...{cases,data,select,lab:openLab,run,demo,loading,busy,live,series,go,hosted}} open={viewCase} ask={explore} inspect={(item,d)=>{setCaseDetail(d);setDetail(item)}}/>}
     {page==='demo'&&<React.Suspense fallback={<div className="ar-wait" role="status">Открываю показ…</div>}>
       <Demo {...{cases,series,run,demo,loading,busy,live,go,hosted}} lab={()=>openLab(1)} open={viewCase} inspect={(item,d)=>{setCaseDetail(d);setDetail(item)}}/>
     </React.Suspense>}
@@ -343,7 +354,7 @@ function App({locked,logout}){
     {help&&<React.Suspense fallback={<div role="status" className="ar-wait">Открываю справку…</div>}><Guide ready={!!demo.length} busy={!!busy} hasCase={!!data} close={hideGuide}
      start={()=>{hideGuide();run(demo)}} lab={()=>{hideGuide();openLab(1)}}
      ask={()=>{hideGuide();explore(data.alert.id)}}/></React.Suspense>}
-    {lab&&<Lab initial={lab.initial} demo={demo} close={()=>setLab(false)} run={run}/>}
+    {lab&&<Lab initial={lab.initial} previous={lab.previous} hosted={hosted} demo={demo} close={()=>setLab(false)} run={run}/>}
     {work&&<Work data={data} close={()=>setWork(false)} save={next=>{setData(next);refresh()}}/>}
     {detail&&<Details item={detail} data={caseDetail||data} close={()=>{setDetail(null);setCaseDetail(null)}}/>}
     {approval&&<Modal title="Отозвать тестовую сессию?" close={()=>setApproval(null)}>

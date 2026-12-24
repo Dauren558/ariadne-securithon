@@ -1,0 +1,26 @@
+.one-head,.one-head button,.why-facts {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.one-head{padding:14px 22px;background:#f5f8fc;border-bottom:1px solid #dbe4ee;color:#182f50;font-size:14px}
+.one-head span{margin-right:auto;color:#405874;font-variant-numeric:tabular-nums}
+.one-head button,.why-facts button,.why-test button{background:white;color:#1553ab;padding:8px 11px;border:1px solid #c7d8ec;border-radius:7px;font-size:13px;font-weight:550}
+.one-head button:hover,.why-facts button:hover,.why-test button:hover{background:#e4efff}
+.one-grid{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+.one-grid .hm-reading{padding:22px}
+.why-box{color:#19334f;font-size:14px;line-height:1.48;text-align:left}
+aside.why-box{border-left:1px solid #dfe8f3;padding:24px;min-height:100%}
+.why-box h3,.why-box h4{font-weight:610;margin:0;letter-spacing:-.02em;color:#112a46;font-size:19px}
+.why-box h4{font-size:16px;margin-bottom:9px}
+.why-box p,.decision .why-box p{margin:8px 0 10px;color:#364f6b;line-height:1.5;font-size:14px}
+.why-box small{color:#526885;display:block;margin-bottom:4px;font-size:12.5px}
+.why-box summary{cursor:pointer;color:#1554ad;line-height:1.45;font-weight:560;font-size:13px;padding:6px 0}
+.why-compact{margin:11px 0 4px}
+.why-compact[open]{padding:12px 15px;border-radius:10px;background:#f1f6fc;color:#132c48}
+.why-version{padding:11px 0 6px;border-top:1px solid #dfe7f0}
+.why-facts{margin:6px 0;gap:4px}
+.why-facts b{width:58px;font-size:13px}
+.why-facts button{font-size:12.5px;padding:4px 8px}
+.why-facts span{font-size:13px;color:#495d74}
+.why-test button{background:#1357c4;color:white;margin-bottom:6px;min-height:36px}
+.why-test button:hover{background:#0d459b}
+.why-method{margin-top:6px}
+.lab-submit small{display:block;color:#b9cce5;font-size:12px;text-align:center;margin-bottom:8px}
+@media(max-width:870px){.one-grid{grid-template-columns:1fr}.one-head span{width:100%}.one-grid .hm-reading,aside.why-box,.one-head{padding:16px}aside.why-box{border:0;border-top:1px solid #dfe8f3}.one-head button,.why-facts button{min-height:36px}}

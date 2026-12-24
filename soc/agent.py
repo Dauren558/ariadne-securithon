@@ -4,7 +4,7 @@ from time import monotonic
 from . import advisor
 from .catalog import BINDINGS, CaseScript, Catalog, trace_deliveries
 from .domain import BASE, LABEL, TITLES, Alert, Observation, Probe, Query, Sensor, now
-from .reasoning import Facts, plan, verify
+from .reasoning import Facts, hypotheses, plan, verify
 
 
 async def investigate(alert: Alert, sensor: Sensor, *, use_model=True, budget=50.0,
@@ -56,8 +56,13 @@ async def investigate(alert: Alert, sensor: Sensor, *, use_model=True, budget=50
         except Exception as exc:
             obs = Observation(query=query, source=q.value, state="unknown",
                               summary="Источник недоступен", error=type(exc).__name__, raw={})
+        previous = hypotheses(alert, facts)[0]["title"]
         facts[q] = obs
+        # Only explicit diagnostics based on selected evidence, never model scratch work.
+        ranked = hypotheses(alert, facts)
         record("read", obs.summary, ref=obs.ref, state=obs.state, source=obs.source, probe=q,
+               leading_before=previous, leading_after=ranked[0]["title"],
+               alternatives=[item["title"] for item in ranked[1:3]],
                osquery_sql=obs.raw.get("osquery_sql"))
     if monotonic() >= deadline:
         record("timeout", "Исчерпан бюджет сбора данных")

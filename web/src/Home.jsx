@@ -1,6 +1,7 @@
 import React,{useEffect,useState,useRef} from 'react'
 import {time,code,duration,verdict,severity,icon,api,rules,probes} from './common'
 import {ArrowUpRight,ChevronRight,Play,Download,Check,SlidersHorizontal,ArrowRight,ChevronDown,TriangleAlert,FileCheck2,HelpCircle} from 'lucide-react'
+import Confidence from './Confidence'
 import Glyph from './visual/Glyph'
 import {download} from './atlas'
 
@@ -77,7 +78,7 @@ function Speed({cases,current,onSelect}){
  </div>
 }
 
-function Reading({data,open,inspect,ask}){
+function Reading({data,open,inspect,ask,single=false}){
  if(!data)return <div className="hm-loading" role="status">Читаю материалы дела…</div>
  const facts=data.evidence.map(ref=>data.observations.find(o=>o.ref===ref)).filter(Boolean)
  return <div className="hm-reading">
@@ -90,6 +91,7 @@ function Reading({data,open,inspect,ask}){
    {data.deliveries?.some(r=>!r.tx)&&<button className="hm-missing" onClick={()=>inspect(data.observations.find(o=>o.probe==='receipt'))}>Нет номера в квитанции · Сверить отправку <ChevronRight size={15}/></button>}
    <div className="hm-facts" aria-label="Источники вывода">{facts.map(f=><button key={f.ref} onClick={()=>inspect(f)} title={f.summary}><i data-state={f.state}/>{f.label}<ArrowUpRight size={12}/></button>)}</div>
    {data.observations.some(o=>o.state==="unknown")&&<p className="hm-gap">Не удалось проверить · {data.observations.filter(o=>o.state==="unknown").map(o=>o.label).join(", ")}</p>}
+   {!single&&<Confidence key={data.alert.id} data={data} inspect={inspect} compact/>}
    <div className="hm-next"><strong>Рекомендация</strong><p>{data.verdict==='attack'?(data.response?'Тестовый сеанс завершён. ':'Сверьте доказательства и решите, завершать ли тестовый сеанс на '+data.alert.node+'. ')+data.actions.slice(1).join(' '):data.actions.join(' ')}</p>
     {data.verdict==='attack'&&!data.response&&<small>Сеанс продолжит работу до вашего подтверждения в деле.</small>}
    </div>
@@ -138,7 +140,7 @@ function Summary({list,select}){
  </div></>
 }
 
-export default function Home({cases,data,select,open,ask,inspect,lab,run,demo,loading,busy,live,series,help,go,hosted}){
+export default function Home({cases,data,select,open,ask,inspect,lab,run,demo,loading,busy,live,series,help,go,hosted,restoreSeries}){
  const [filter,setFilter]=useState(history.state?.filter||'all'),[query,search]=useState(history.state?.query||''),[view,setView]=useState(history.state?.view||'list')
  const [batch,setBatch]=useState(history.state?.batch??!!series)
  const [local,pick]=useState(null)
@@ -172,6 +174,7 @@ export default function Home({cases,data,select,open,ask,inspect,lab,run,demo,lo
  function clear(){search('');setFilter('all')}
  function start(){run(demo)}
  const isSeries=batch&&series
+ const single=isSeries&&series.total===1&&series.activity&&current.length===1&&!busy&&!query&&filter==='all'&&matched
  return <div className="hm-page">
   <div className="hm-band">
    <div className="hm-wrap">
@@ -196,7 +199,15 @@ export default function Home({cases,data,select,open,ask,inspect,lab,run,demo,lo
   <div className="hm-wrap hm-body">
    <div className="hm-sheet">
     {busy&&<div className="hm-progress" role="status"><span/>Сценарий {busy.index} из {busy.total} · {rules[busy.rule]}<b>{lastRead?'Проверено источников · '+reads.length+' · '+probes[lastRead.probe]:'Собираю данные узла…'}</b><progress value={busy.index-1} max={busy.total}/></div>}
-    {(cases.length||busy)?<>
+    {single?<section className="one-run" aria-label="Результат своего сценария">
+      <div className="one-head"><b>Новое срабатывание · {code(matched.number)}</b><span>До получения результата · {duration(series.visibleMs?.[0]??matched.elapsed_ms)}</span>
+      <button onClick={()=>lab(series.activity)}><SlidersHorizontal size={15}/>Изменить условие</button>
+      {series.saved&&<button onClick={restoreSeries}>К шести делам</button>}
+      <button onClick={()=>{setBatch(false);clear()}}>Все дела</button></div>
+      <div className="one-grid">
+       <Reading data={matched} single open={()=>open(active.id)} ask={()=>ask(active.id)} inspect={f=>inspect(f,matched)}/>
+       <Confidence key={matched.alert.id} data={matched} inspect={f=>inspect(f,matched)}/>
+      </div></section>:(cases.length||busy)?<>
      <div className="hm-toolbar">
       <h2>{isSeries?(busy?'Текущий запуск':series.ids.length<series.total?'Готово '+series.ids.length+' из '+series.total:'Последний запуск'):'Срабатывания'}</h2>
       {series&&<button className="hm-batch" onClick={()=>{setBatch(!batch);clear()}}>{batch?'Все дела':'К запуску'}<ChevronRight size={14}/></button>}
