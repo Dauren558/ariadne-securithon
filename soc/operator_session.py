@@ -19,6 +19,10 @@ def attach(app,store=None):
     if scope and scope not in PROFILES:
         raise ValueError("Неизвестный ARIADNE_BANK_PROFILE")
     role={"profile":scope} if scope else {}
+    # Hosted sessions survive process restarts. Local expiry follows the monotonic clock.
+    def session_time():
+        return time.time() if store is not None else time.monotonic()
+
     sessions={}
     recent=deque()
     if store is not None:
@@ -37,7 +41,7 @@ def attach(app,store=None):
         return sha256(value).digest()
 
     def valid(request):
-        return not password or sessions.get(key(request),0)>time.time()
+        return not password or sessions.get(key(request),0)>session_time()
 
     def protected(request):
         path=request.url.path
@@ -63,10 +67,10 @@ def attach(app,store=None):
             raise HTTPException(401,"Неверный пароль аналитика.")
         recent.clear()
         for sid in list(sessions):
-            if sessions[sid]<=time.time() or sid==key(request):
+            if sessions[sid]<=session_time() or sid==key(request):
                 del sessions[sid]
         token=secrets.token_urlsafe(32)
-        sessions[sha256(token.encode()).digest()]=time.time()+LIFETIME
+        sessions[sha256(token.encode()).digest()]=session_time()+LIFETIME
         sync_sessions()
         response.set_cookie(COOKIE,token,httponly=True,samesite="strict",max_age=LIFETIME,path="/api",secure=request.url.scheme=="https")
         return dict(enabled=True,authenticated=True,**role)
