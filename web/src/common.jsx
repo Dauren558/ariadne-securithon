@@ -15,16 +15,7 @@ export const time = t => new Date(t).toLocaleTimeString('ru-RU',{hour12:false})
 export const duration = ms => (ms/1000).toFixed(2).replace('.',',') + ' с'
 export const rows = c => [...c.trace,...[...(c.worklog||[]),...(c.response?[c.response]:[])]
   .sort((a,b)=>a.at.localeCompare(b.at))].map((step,i)=>({...step,seq:i+1}))
-export async function api(path, body) {
-  const response = await fetch('/api/'+path, body===undefined ? {} :
-    {method:'POST', headers:{'Content-Type':'application/json','X-Episteme':'local'},body:JSON.stringify(body)})
-  if(response.status===401&&!path.startsWith('operator/')&&!path.startsWith('mobile/'))window.dispatchEvent(new Event('operator-expired'))
-  if(!response.ok){
-    const data=await response.json().catch(()=>null)
-    throw Error(typeof data?.detail==='string' ? data.detail : 'Ошибка запроса · '+response.status)
-  }
-  return response.json()
-}
+export {api} from './request.mjs'
 export function Modal({title, close, children, wide=false}) {
   const ref=useRef(null)
   useEffect(()=>{ref.current.showModal()},[])

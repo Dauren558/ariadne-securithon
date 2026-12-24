@@ -1,6 +1,7 @@
 import React,{useRef,useState,useEffect} from 'react'
 import {Activity, ArrowRight, ArrowUpRight, Braces, Check, ChevronDown, ChevronRight, CircleHelp, ClipboardCopy, Clock3, Command, Cpu, Download, FileJson, FileSearch, FileText, GitFork, History, Layers, ListFilter, Maximize2, Menu, Network, PanelLeft, Play, Plus, RefreshCw, Route, Search, Send, Server, ShieldCheck, SquareTerminal, Table2, Timer, TriangleAlert, UploadCloud, X, Waypoints, Box, ZoomIn} from 'lucide-react'
 import {api, Modal, time, code} from './common'
+import {askStudio} from './request.mjs'
 import {Grid,SchemaProfile,color,display,field,title,download,clock} from './atlas'
 import JournalSpace from './visual/JournalSpace'
 import './studio.css'
@@ -140,9 +141,13 @@ export default function Studio({cases,openCase,request}){
  const [model,ai]=useState(null),[dialog,modal]=useState(''),[detail,showDetail]=useState(null),[history,setHistory]=useState([]),[profile,links]=useState(),[panel,side]=useState(false),[info,expand]=useState(false)
  const [raw,origin]=useState(null),[elapsed,setElapsed]=useState(0)
  const seq=useRef(0),uploadRef=useRef()
+ const [linkError,setLinkError]=useState(''),[linkAttempt,reloadLinks]=useState(0)
+ const [sourceAttempt,reloadSource]=useState(0),[retry,setRetry]=useState(null)
+ const [historyError,setHistoryError]=useState('')
+ function retryLinks(){links(null);setLinkError('');reloadLinks(n=>n+1)}
  const sources=[{id:'office',name:'Офис «Маяк»'},{id:'transit',name:'Пропуска · пример'},{id:'service',name:'Сервис · онлайн'},{id:'archive',name:'Архив дел'},...bundles.map(b=>({id:'bundle:'+b.id,name:b.name})),...cases.map(c=>({id:'case:'+c.id,name:code(c.number)+' · '+c.node}))]
  const name=sources.find(s=>s.id===source)?.name
- function fail(e){setError(e.message);setWaiting(false)}
+ function fail(e,again=null){setError(e.message);setRetry(()=>again)}
  function cancel(){seq.current++;setWaiting(false)}
  function accept(res,saved=false){
    const row=(res.reconciled??catalog?.reconciled)&&hasMap(res)?[...res.rows].sort((a,b)=>priority[a.finding]-priority[b.finding])[0]:res.rows[0]
@@ -150,15 +155,26 @@ export default function Studio({cases,openCase,request}){
    if(res.script==='INVESTIGATE')res={...res,story:res.checks.map((c,i)=>({title:c.title,result:res.alternatives[i]?.result,text:c.outcome||c.goal,refs:[i]})),checks:res.checks.map((c,i)=>({...c,ref:i}))}
    result({...res,saved});focus(row);setView(res.story?'story':hasMap(res)&&(res.reconciled??catalog?.reconciled)?'map':'table');setWaiting(false);setError('');setAsk('');setMode(m=>m==='query'?(source.startsWith('case:')?'ask':'investigate'):m);side(false);expand(false)
  }
- function getHistory(){api('studio/history?source='+encodeURIComponent(source)).then(x=>{if(x.every(h=>h.source===source))setHistory(x)}).catch(fail)}
+ function getHistory(){
+   const n=seq.current
+   api('studio/history?source='+encodeURIComponent(source)).then(x=>{
+     if(n===seq.current){setHistory(x);setHistoryError('')}
+   }).catch(e=>{if(n===seq.current)setHistoryError(e.message)})
+ }
  async function run(text,how='query',preview=false,offset=null){
    const n=++seq.current;setWaiting(true);setError('');modal('');setElapsed(0);expand(false);side(false)
    try{
-     const res=await api('studio/ask',{source,text,mode:how,preview,offset,parent:r?.saved&&r.source===source?r.id:null})
+     const payload={source,text,mode:how,preview,offset,parent:r?.saved&&r.source===source?r.id:null}
+     const res=await askStudio(payload,()=>n===seq.current)
      if(n!==seq.current)return
-     accept(res,!preview)
+     accept(res,!preview&&!res.recovered)
      if(!preview)getHistory()
-   }catch(e){if(n===seq.current)fail(e)}
+   }catch(e){
+     if(n===seq.current){
+       setWaiting(false)
+       fail(e,e.transient?()=>run(text,how,preview,offset):null)
+     }
+   }
  }
  function change(v){if(v!==source)cancel();const url=new URL(location.href);url.searchParams.set('source',v);window.history.replaceState({},'',url);setSource(v);setAsk('');setMode(v.startsWith('case:')?'ask':'investigate');side(false)}
  function show(k){if(k==='INVESTIGATE'||k==='AUDIT LINKS'){run(k,'investigate');return}run('FROM '+k+(k==='journal'&&catalog?.reconciled?' | ORDER BY sent_at':'')+' | LIMIT 200','query',true)}
@@ -188,13 +204,25 @@ export default function Studio({cases,openCase,request}){
  useEffect(()=>{if(request?.id){if(source==='case:'+request.id)run('REVIEW CASE','query',true);change('case:'+request.id);modal('');expand(false)}},[request])
  useEffect(()=>{refreshSources().catch(fail);api('studio/model').then(ai).catch(()=>{})},[])
  useEffect(()=>{
-   const n=++seq.current;result(null);setCat(null);links(null);setHistory([]);setWaiting(true);setError('');setView('table')
+   const n=++seq.current;result(null);setCat(null);links(null);setLinkError('');setHistory([]);setHistoryError('');setWaiting(true);setError('');setView('table')
+   let active=true
    api('studio/catalog/'+source).then(c=>{
     if(seq.current!==n)return
-    setCat(c);getHistory();run(source.startsWith('case:')?'REVIEW CASE':'FROM '+c.home+(c.reconciled?' | ORDER BY sent_at':'')+' | LIMIT 200','query',true)
-   }).catch(fail)
- },[source])
- useEffect(()=>{let active=true;if(view==='links'&&!profile&&(source==='office'||source==='transit'||source.startsWith('bundle:')))api('studio/relations/'+source).then(r=>{if(active)links(r)}).catch(fail);return()=>{active=false}},[view,source])
+    setCat(c);links(c.relations||null);run(source.startsWith('case:')?'REVIEW CASE':'FROM '+c.home+(c.reconciled?' | ORDER BY sent_at':'')+' | LIMIT 200','query',true)
+    getHistory()
+   }).catch(e=>{
+     if(active&&seq.current===n){setWaiting(false);fail(e,()=>reloadSource(v=>v+1))}
+   })
+   return()=>{active=false;seq.current++}
+ },[source,sourceAttempt])
+ useEffect(()=>{
+   if(view!=='links'||profile||!catalog||!r||r.source!==source)return
+   let active=true
+   setLinkError('')
+   api('studio/relations/'+source).then(data=>{if(active)links(data)})
+     .catch(e=>{if(active)setLinkError(e.message)})
+   return()=>{active=false}
+ },[view,source,profile,linkAttempt,catalog,r])
  useEffect(()=>{if(!waiting)return;const t=setInterval(()=>setElapsed(v=>v+1),1000);return()=>clearInterval(t)},[waiting])
  const map=catalog?.reconciled&&hasMap(r)
  const chosen=map&&f
@@ -206,14 +234,15 @@ export default function Studio({cases,openCase,request}){
  <SourcePanel active={source} sources={sources} change={change} catalog={catalog} current={r?.table} show={show} upload={()=>modal('upload')} model={model} history={history} reopen={reopen} close={()=>side(false)} edit={edit}/>
  <div className="st-work">
  <CommandBar {...{run,waiting,home:catalog?.home||'',source,ask,setAsk,mode,setMode,cancel}} previous={r?.saved} openHistory={()=>modal('history')} openSide={()=>side(true)}/>
- {error&&<div role="alert" className="st-err"><TriangleAlert size={15}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}
+ {error&&<div role="alert" className="st-err"><TriangleAlert size={15}/>{error}{retry&&<button className="st-retry" onClick={retry}>Повторить</button>}<button aria-label="Закрыть сообщение" onClick={()=>setError('')}><X size={16}/></button></div>}
+ {r?.recovered&&<div role="status" className="st-recovery">Связь прервалась. Показана повторная сверка без модели. Сохранение в истории не подтверждено.</div>}
  {r&&<>
  <div className="st-strip"><div>{source.startsWith('case:')?<button className="ar-return" onClick={()=>openCase(source.slice(5))}>← К делу {name}</button>:<span>{name}</span>}<ChevronRight size={13}/><b>{current}</b></div>
- <div>{tabs.map(([id,label,Icon])=><button key={id} className={id===view?'active':''} onClick={()=>setView(id)}><Icon size={15}/>{label}</button>)}<button title="Прочитать заново" aria-label="Прочитать заново" onClick={()=>r.script==='REVIEW CASE'&&r.saved?run(r.question,'ask'):run((r.proof?'VERIFY NO ':'')+r.script,'query',!r.saved,r.offset??null)}><RefreshCw size={15}/></button></div></div>
+ <div>{tabs.map(([id,label,Icon])=><button key={id} className={id===view?'active':''} onClick={()=>setView(id)}><Icon size={15}/>{label}</button>)}<button title="Прочитать заново" aria-label="Прочитать заново" onClick={()=>view==='links'?retryLinks():r.script==='REVIEW CASE'&&r.saved?run(r.question,'ask'):run((r.proof?'VERIFY NO ':'')+r.script,'query',!r.saved,r.offset??null)}><RefreshCw size={15}/></button></div></div>
   {view==='table'&&!r.proof&&(r.next_offset!=null||r.prev_offset!=null)&&<div className="page-index"><button disabled={r.prev_offset==null} onClick={()=>run(r.script,'query',true,r.prev_offset)}>← Назад</button><span>Строки {r.offset+1}–{r.offset+r.rows.length}</span><button disabled={r.next_offset==null} onClick={()=>run(r.script,'query',true,r.next_offset)}>Далее →</button></div>}
  {(source==='transit'||source.startsWith('bundle:'))&&!catalog?.reconciled&&!r.saved&&view==='table'&&<div className="discovery-intro"><button onClick={()=>run("INVESTIGATE","investigate")}><Glyph name="analysis" size={16}/>Исследовать данные<ArrowRight size={15}/></button>Сравнить таблицы по значениям и проверить гипотезы</div>}
- {r.saved&&(view==='table'||(view==='map'&&r.via!=='CaseScript'&&!r.story))&&<div className="st-inlineAnswer" role="status"><b>{r.title}</b>{r.summary}</div>}
- {view==='story'?<Narrative key={r.id} r={r} run={run} change={setView} openCase={openCase}/>:view==='links'?<SchemaProfile profile={profile} run={run} show={show}/>:view==='space'&&map?<div className="st-space"><JournalSpace rows={r.rows} inspect={row=>{focus(row);inspect(row)}}/></div>:<>
+ {(r.saved||r.recovered)&&(view==='table'||(view==='map'&&r.via!=='CaseScript'&&!r.story))&&<div className="st-inlineAnswer" role="status"><b>{r.title}</b>{r.summary}</div>}
+ {view==='story'?<Narrative key={r.id} r={r} run={run} change={setView} openCase={openCase}/>:view==='links'?(linkError?<div role="alert" className="st-link-error"><b>Не удалось загрузить связи</b><p>{linkError}</p><button className="st-retry" onClick={retryLinks}><RefreshCw size={15}/>Повторить сверку</button><button onClick={()=>setView('table')}>Показать строки</button></div>:<SchemaProfile profile={profile} run={run} show={show}/>):view==='space'&&map?<div className="st-space"><JournalSpace rows={r.rows} inspect={row=>{focus(row);inspect(row)}}/></div>:<>
  {view==='map'&&chosen&&<ThreadMap rows={r.rows} focus={f} choose={focus} inspect={inspect}/>}
  <Grid key={r.id+view} compact={view==='map'&&!!chosen} result={r} focus={f} choose={focus} inspect={inspect}/>
  </>}
@@ -231,7 +260,8 @@ export default function Studio({cases,openCase,request}){
  </Modal>}
  {dialog==='history'&&<Modal title="История запросов" close={()=>modal('')}>
  <p>{name} · ответы сохранены на этом устройстве</p>
- {!history.length&&<p>Задайте вопрос аналитику. Ответ, исходные данные и шаги появятся здесь.</p>}
+ {historyError&&<div role="alert">Не удалось обновить историю. <button className="st-retry" onClick={getHistory}>Повторить</button></div>}
+ {!historyError&&!history.length&&<p>Задайте вопрос аналитику. Ответ, исходные данные и шаги появятся здесь.</p>}
  {history.map(h=><button key={h.id} className="st-note" onClick={()=>reopen(h)}><b>{humanQuestion(h.question)}</b><span>{moment(h.at)} · {h.title}</span></button>)}</Modal>}
  {dialog==='upload'&&<Modal title="Добавить источник" close={()=>modal('')}>
  <p>Выберите один JSON или несколько CSV в UTF-8 общим размером до {import.meta.env.VITE_HOSTED==='1'?2:8} МиБ. Только учебные данные. Имя CSV станет именем таблицы. Поддерживаются запятая, точка с запятой и табуляция.</p>

@@ -121,7 +121,12 @@ def attach(app, store, model):
         home = ("journal" if cat.reconciled else "processes" if source == "service"
                 else "alerts" if source == "archive" else "activity" if source.startswith("case:")
                 else next(iter(tables)))
-        return dict(tables=tables, counts=counts, home=home, scopes=len(cat.alerts), reconciled=cat.reconciled)
+        result = dict(tables=tables, counts=counts, home=home, scopes=len(cat.alerts), reconciled=cat.reconciled)
+        # Small built-in snapshots are immutable. Opening the graph needs no
+        # extra round trip once the source is visible, even with a spotty link.
+        if source in ("office", "transit"):
+            result["relations"] = visual_profile(cat)
+        return result
 
     @app.get("/api/bank/{source}/benchmark")
     def measure(source: str, actor: str = "U-0001"):
@@ -163,7 +168,8 @@ def attach(app, store, model):
         if parent and parent["source"] != q.source:
             raise ValueError("Уточняющий вопрос должен относиться к тому же источнику.")
         try:
-            result = await asyncio.wait_for(investigate(cat,q,parent,model and not (CLOUD and q.source.startswith("bundle:"))),45)
+            use_model = model and not q.preview and not (CLOUD and q.source.startswith("bundle:"))
+            result = await asyncio.wait_for(investigate(cat,q,parent,use_model),45)
         except asyncio.TimeoutError:
             raise HTTPException(408, "Бюджет времени исчерпан. Ограничьте область поиска.") from None
         if result.get("topic")=="previous" and q.source.startswith("case:"):

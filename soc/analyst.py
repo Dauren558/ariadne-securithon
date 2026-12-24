@@ -169,6 +169,14 @@ def explain(table,rows,checks,cat):
         title={"late_delivery":"Отправка после окончания доступа","review":"Есть вопросы к данным",
                "unconfirmed":"Получение не подтверждено","allowed":"Выдача по действующему разрешению"}[focus["finding"]]
         line=focus["explanation"]
+        if gaps == len(rows) and all(r.get("tx") for r in rows):
+            ids = ", ".join(str(r["tx"]) for r in rows[:5])
+            if len(rows) > 5:
+                ids += f" и ещё {len(rows)-5}"
+            title = f"Без квитанции — {ids}"
+            if len(rows) == 1 and focus.get("filename") and focus.get("recipient"):
+                line = (f'В журнале есть отправка файла «{focus["filename"]}» в {focus["recipient"]}. '
+                        "Получение не подтверждено. Проверьте журнал получателя.")
         if late and all(focus.get(k) for k in ["valid_until","sent_at","filename","recipient","ticket","actor","receipt"]):
             lag = (datetime.fromisoformat(focus["sent_at"])-datetime.fromisoformat(focus["valid_until"])).total_seconds()
             diff = f"{int(lag//60)} мин {int(lag%60)} с"

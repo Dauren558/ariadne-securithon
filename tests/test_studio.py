@@ -36,6 +36,17 @@ def upload(client, tables):
     return "bundle:" + response.json()["id"]
 
 
+def test_office_graph_and_receipt_question_after_reconnect(client):
+    catalog = client.get("/api/studio/catalog/office").json()
+    assert catalog["relations"]["links"]
+    assert catalog["relations"] == client.get("/api/studio/relations/office").json()
+    for preview in (False, True):
+        result = ask(client, "Какие передачи без квитанции?", mode="investigate", preview=preview)
+        assert [row["tx"] for row in result["rows"]] == ["T-43"]
+        assert "T-43" in result["title"] and "график-печати.pdf" in result["summary"]
+    assert len(client.get("/api/studio/history?source=office").json()) == 1
+
+
 def test_offline_investigation_links_receipt_ticket_and_previous_transfer(client):
     assert not client.get("/api/studio/model").json()["enabled"]
     result = ask(client, "Расследуй T-44")

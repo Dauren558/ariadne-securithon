@@ -176,6 +176,12 @@
 .st-err,.st-thinking{padding:12px 18px;border-block:1px solid #6a382f;font-size:12px;background:#402525;color:#ffbaa7;z-index:5}
 .st-thinking{position:absolute;left:7%;right:7%;top:85px;background:#192c47;border:1px solid #3c669e;color:#b8d7ff;box-shadow:0 6px 35px #0009;border-radius:7px}
 .st-thinking button,.st-err button{margin-left:auto}
+.st-link-error{margin:24px auto;max-width:460px;padding:20px;color:#e6efff}
+.st-link-error p{margin:8px 0 16px;color:#c1d1e9}
+.studio .st-retry{padding:8px 12px;border-radius:6px;background:#2355bb;color:#fff;flex:none;font-size:13px}
+.st-link-error .st-retry+button{margin-top:15px;color:#83cdff}
+.st-err .st-retry+button{margin-left:4px}
+.st-recovery{padding:10px 16px;background:#172f48;color:#c5e5ff;font-size:13px}
 .st-thinking i{width:6px;height:6px;border-radius:50%;background:#6cb3ff;animation:st-glow .8s ease-in-out infinite alternate}
 @keyframes st-glow{to{box-shadow:0 0 0 5px #559aff44}}
 .studio .st-leftToggle,.studio .st-close-side,.studio .st-mask,.studio .st-short-answer{display:none}
