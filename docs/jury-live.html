@@ -1,0 +1,45 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ариадна · Эксперимент жюри</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.45 "Segoe UI",Arial,sans-serif;color:#122744;background:#f3f7fc;margin:0}main{max-width:880px;margin:auto;padding:26px 18px}header{display:flex;justify-content:space-between;flex-wrap:wrap;color:#225bc6;font-weight:700;font-size:14px;letter-spacing:.03em}a{color:#1356bb}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.035em;line-height:1.1;margin:24px 0 12px}p{margin:8px 0 14px}section{background:white;border:1px solid #d0dded;border-radius:14px;padding:18px 22px;margin:16px 0}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:7px 5px;border-bottom:1px solid #e4edf5}th,small{font-size:14px;color:#46617f}input{font:inherit;border:1px solid #bbcde4;border-radius:6px;padding:5px 8px;width:100%;min-width:0}input[type=checkbox]{width:20px;height:20px;accent-color:#145bd7;vertical-align:middle;margin:0 8px 3px 0}label,summary,button{cursor:pointer}button{font:600 16px "Segoe UI",sans-serif;border:0;background:#165ad4;color:white;border-radius:8px;padding:12px 18px}button+button{background:#e4effc;color:#153d77}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}summary{font-size:15px;color:#1954a0;margin:14px 0}details label{display:block;font-size:14px;margin:6px 0;flex:1 1 180px}#msg{color:#034f59;font-weight:600}pre{white-space:pre-wrap;max-height:270px;overflow:auto}tr:has(input[type=checkbox]:not(:checked)){background:#fff6e5}td:last-child{width:34%}ol{margin:10px 0;padding-left:22px}li{margin:6px 0}@media(max-width:540px){body{font-size:15px}section{padding:12px}td:last-child{width:24%}td label{font-size:0}td:last-child{text-align:center}}
+</style>
+<main>
+<header><span>ARIADNE　 /　 ОПЫТ ЖЮРИ</span><a target="_blank" rel="noopener" href="https://ariadne-securithon-demo.vercel.app/?source=office">Открыть «Источники» на Vercel ↗</a></header>
+<h1>Кому выдали доступ без заявки?</h1>
+<p>В журнале выдачи шесть записей. Снимите галочку у любого сотрудника, чтобы убрать его заявку из второго журнала. Можно заменить номера и вымышленные имена. Оставьте минимум четыре совпадающих номера.</p>
+<section>
+<table><thead><tr><th>Номер выдачи</th><th>Сотрудник</th><th>Заявка в журнале</th></tr></thead><tbody id="rows"></tbody></table>
+<details><summary>Изменить названия таблиц и полей</summary><div class="row">
+<label>Выдача прав<input id="t1" value="granted"></label><label>Поле номера<input id="k1" value="access_ref"></label>
+<label>Журнал заявок<input id="t2" value="approved"></label><label>Поле номера<input id="k2" value="ticket_code"></label></div>
+<small>Строчные латинские буквы, цифры и нижнее подчёркивание. Первый символ — буква.</small></details>
+<div class="row"><button id="save">Скачать журналы в JSON</button><button id="reset">Вернуть все заявки</button></div>
+<p id="msg" role="status"></p><details><summary>Посмотреть, что попадёт в файл</summary><pre id="preview"></pre></details>
+</section>
+<ol><li>Откройте <a target="_blank" rel="noopener" href="https://ariadne-securithon-demo.vercel.app/?source=office">Источники</a> и нажмите <b>＋</b> рядом со словом «Данные». Выберите скачанный файл.</li>
+<li>Нажмите <b>«Исследовать данные»</b>. Откройте «Ход проверки», затем «Связи».</li>
+<li>Здесь нажмите «Вернуть все заявки», скачайте новый файл и повторите импорт. Сравните, какие проверки понадобились.</li></ol>
+<small>Форма работает на ноутбуке. Она только готовит два журнала. Расследование запускается в Ариадне после загрузки. Используйте вымышленные данные.</small></main>
+<script>
+const el=id=>document.getElementById(id)
+const names=['Алия','Марат','Самат','Вера','Дана','Руслан']
+names.forEach((name,i)=>{let tr=document.createElement('tr');tr.innerHTML='<td><input aria-label="Номер '+(i+1)+'" maxlength="24" value="K-'+(21+i)+'"></td><td><input aria-label="Имя '+(i+1)+'" maxlength="44" value="'+name+'"></td><td><label><input type="checkbox" aria-label="Заявка '+(i+1)+'" checked>Есть запись</label></td>';el('rows').append(tr)})
+let n=0
+function pack(){
+ const [a,b,x,y]=['t1','t2','k1','k2'].map(id=>el(id).value.trim())
+ if([a,b,x,y].some(k=>!/^[a-z][a-z0-9_]{0,62}$/.test(k))||a===b||x==='employee'||y==='approver')throw Error('Проверьте названия таблиц и полей.')
+ const entries=[],tickets=[],keys=new Set()
+ for(const tr of el('rows').rows){
+  const [v,name,check]=tr.querySelectorAll('input'),key=v.value.trim()
+  if(!key||keys.has(key)||!name.value.trim())throw Error('Введите разные номера и заполните имена.')
+  keys.add(key);entries.push({[x]:key,employee:name.value.trim()})
+  if(check.checked)tickets.push({[y]:key,approver:'IT-'+keys.size})
+ }
+ if(tickets.length<4)throw Error('Оставьте хотя бы четыре заявки, чтобы можно было сравнить журналы.')
+ return JSON.stringify({name:'Проверка выдачи прав '+(n+1),tables:{[a]:entries,[b]:tickets}},null,2)
+}
+function preview(){el('msg').textContent='';try{el('preview').textContent=pack()}catch(e){el('preview').textContent=e.message}}
+document.addEventListener('input',preview);preview()
+el('reset').onclick=()=>{document.querySelectorAll('input[type=checkbox]').forEach(v=>v.checked=true);preview()}
+el('save').onclick=()=>{try{const str=pack(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'application/json'}));a.download='jury-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);n++;el('msg').textContent='Выберите в Ариадне файл '+a.download}catch(e){el('msg').textContent=e.message}}
+</script></html>

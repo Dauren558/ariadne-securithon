@@ -1,0 +1,53 @@
+{
+  "name": "Проверка выдачи прав 1",
+  "tables": {
+    "empower": [
+      {
+        "badge": "K-21",
+        "employee": "Алия"
+      },
+      {
+        "badge": "K-22",
+        "employee": "Марат"
+      },
+      {
+        "badge": "K-23",
+        "employee": "Самат"
+      },
+      {
+        "badge": "JURY-407",
+        "employee": "Вера"
+      },
+      {
+        "badge": "K-25",
+        "employee": "Дана"
+      },
+      {
+        "badge": "K-26",
+        "employee": "Руслан"
+      }
+    ],
+    "permits": [
+      {
+        "reference": "K-21",
+        "approver": "IT-1"
+      },
+      {
+        "reference": "K-22",
+        "approver": "IT-2"
+      },
+      {
+        "reference": "K-23",
+        "approver": "IT-3"
+      },
+      {
+        "reference": "K-25",
+        "approver": "IT-5"
+      },
+      {
+        "reference": "K-26",
+        "approver": "IT-6"
+      }
+    ]
+  }
+}
